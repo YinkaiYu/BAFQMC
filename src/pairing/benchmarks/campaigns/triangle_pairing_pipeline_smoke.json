@@ -8,11 +8,10 @@
   "parameters": {
     "Lx": 3,
     "Ly": 3,
-    "U1": 0.0,
-    "U2": 0.0,
     "beta": 1.0,
     "mu": -5.0,
-    "t": 1.0
+    "t": 1.0,
+    "U": 0.0
   },
   "deltas": [
     0.1
@@ -41,16 +40,14 @@
     "Nthermal": 0,
     "is_warm": false,
     "Nwarm": 0,
-    "shiftWarm1": 1.0,
-    "shiftWarm2": 1.0,
     "iniType": 2,
     "iniAmpl": 0.1,
-    "iniBias1": 0.0,
-    "iniBias2": 0.0,
     "block_size": 2,
     "seeds": [
       13579113
-    ]
+    ],
+    "shiftWarm": 1.0,
+    "iniBias": 0.0
   },
   "ed_defaults": {
     "nmax": 1,

@@ -7,7 +7,7 @@ module DQMC_Model_mod
     public
     type(triangularLattice), allocatable :: Latt
     type(OperatorKinetic), allocatable  :: Op_T
-    type(OperatorHubbard)               :: Op_U1,   Op_U2
+    type(OperatorHubbard)               :: Op_U
     type(AuxConf), allocatable          :: Conf
     
 contains
@@ -31,10 +31,8 @@ contains
         write(50,*) 'highest energy level of single particle Ham     :', Op_T%energy_max
         write(50,*) 'lowest  energy level of single particle Ham     :', Op_T%energy_min
         write(50,*) 'bandwidth            of single particle Ham     :', Op_T%bandwidth
-! set H-S exponentials: Op_U1 is the relative-density field and Op_U2
-! is the total-density field in the paper convention.
-        call Op_U1%set(U1)
-        call Op_U2%set(U2)
+! set H-S exponential coupling to (n_b - n_c).
+        call Op_U%set(U)
         return
     end subroutine Model_init
     

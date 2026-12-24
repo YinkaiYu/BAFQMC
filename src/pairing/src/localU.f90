@@ -64,7 +64,7 @@ contains
         call inv_and_det_cmplx(Pblock, Pblock_inv, det_Pblock)
         ! write(6,*) 'arg(Det):', atan2(aimag(det_Pblock), real(det_Pblock)) * 180.0d0 / PI
         ratio_det = det_Pblock**(-0.5d0)
-        ratio_exp = Op_U%ratio_gaussian * Op_U%ratio_constant
+        ratio_exp = Op_U%ratio_gaussian
         ratio_total = ratio_exp * ratio_det
         ratio_phase = atan2(aimag(ratio_total), real(ratio_total))
         ratio_abs = abs(ratio_total)

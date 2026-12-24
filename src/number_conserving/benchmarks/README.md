@@ -6,11 +6,11 @@ Commands below run from `src/number_conserving/` and exercise the solver during 
 make benchmark
 ```
 
-`make benchmark` is an alias for `make benchmark-dqmc`. It runs the manifest in `benchmarks/dqmc_suite.json`, which includes the free-boson analytic case plus all four ED cases preserved in `benchmarks/dqmc_references/`. All cases must pass for `total_NE`, `total_kinetic`, `doubleOcc`, `squareOcc`, `numsquare_up`, and `numsquare_do`.
+`make benchmark` is an alias for `make benchmark-dqmc`. It runs the manifest in `benchmarks/dqmc_suite.json`, which includes the free-boson analytic case plus the two interacting ED cases in `benchmarks/dqmc_references/`. All cases must pass for `total_NE`, `total_kinetic`, `doubleOcc`, `squareOcc`, `numsquare_up`, and `numsquare_do`.
 
-All live benchmark inputs use `dtau = beta / Ltrot = 0.01`. The interacting cases use `Nbin = 100000`, `Nsweep = 1`, `shiftLoc = 1.5`, and warm-up enabled. On the validation workstation under Linux/WSL with `MPI_NP=1`, the full live suite was observed at `real 604.50` seconds, about 10 minutes 5 seconds; budget at least 15 minutes, and longer if the machine is busy.
+All live benchmark inputs use `dtau = beta / Ltrot = 0.01`. The interacting cases use `Nbin = 100000`, `Nsweep = 1`, `shiftLoc = 1.5`, and warm-up enabled. Budget approximately 5–8 minutes on a single rank, and longer if the machine is busy.
 
-The fast benchmark is a real DQMC run for the no-interaction `U1=U2=0` case:
+The fast benchmark is a real DQMC run for the no-interaction `U = 0` case:
 
 ```bash
 make benchmark-fast
@@ -89,12 +89,8 @@ Each case has `paramC_sets.txt`, `confin.txt`, `seeds.txt`, and ED
 The portable `run_paper.py` interface also accepts custom case manifests;
 see [the solver guide](../README.md) for its schema and stage commands.
 
-The benchmark interaction $`U(\hat n_{b,i}-\hat n_{c,i})^2`$ enters as `U1=U`
-with `U2=0`. By Theorem 1 of the manuscript, `U1 >= 0` with `U2 = 0` and
-`mu < -3*t` ensures a finite bosonic trace across all auxiliary-field
-configurations (the legacy `U2 <= 0` slot remains in the executable for
-backward compatibility and historical arXiv-v1 provenance only; `U2 < 0`
-violates Theorem 1).
+By Theorem 1, `U >= 0` together with `mu < -3*t` ensures a finite bosonic trace
+across all auxiliary-field configurations.
 
 For lattice dimensions divisible by three, `K=(4*pi/3,0)` has code index
 `(2*Lx/3+1,Ly/3+1)`, consistent with
@@ -107,12 +103,12 @@ checkpoint after each completed particle shell. The fields
 and stopping rule. Use `--no-stop-when-reliable`, or set
 `stop_when_reliable` to false, to complete the configured maximum.
 
-The paper inputs retain their specified convergence policies. The attractive
-scan uses six completed shells. Stable free points use the analytic Bose
-distribution, including `<N^2>=<N>^2+sum_k n_k*(1+n_k)` for each flavor.
-Each result records physical parameters, completed shells, and reference status.
-See [the resource guide](../../../benchmarks/paper/RESOURCES.md) before
-increasing particle cutoffs.
+The paper inputs retain their specified convergence policies. Stable free
+points use the analytic Bose distribution, including
+`<N^2>=<N>^2+sum_k n_k*(1+n_k)` for each flavor. Each result records physical
+parameters, completed shells, and reference status. See
+[the resource guide](../../../benchmarks/paper/RESOURCES.md) before increasing
+particle cutoffs.
 
 Campaign observables and DQMC file names:
 
@@ -165,7 +161,7 @@ Add one JSON file under `benchmarks/references/` and one fixture directory under
 
 - `case`: stable case identifier, matching the JSON filename stem
 - `dqmc_fixture`: repository-relative path to the fixture output directory
-- `parameters`: `Lx`, `Ly`, `t`, `U1`, `U2`, `beta`, `mu`
+- `parameters`: `Lx`, `Ly`, `t`, `U`, `beta`, `mu`
 - `observables`: the scalar observables needed by the case, with explicit operation names such as `last`, `mean`, `sum_mean`, or `mean_times_lq`
 
 The fixture directory must contain scalar output files with DQMC names, currently `num_up`, `num_do`, `kinetic`, `doubleOcc`, `squareOcc`, `numsquare_up`, and `numsquare_do`.

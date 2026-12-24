@@ -6,11 +6,8 @@ the QuSpin ED implementations, regression cases, and campaign
 analysis tools. See [the physics guide](../../docs/solvers/number_conserving/physics.md) for the Hamiltonian,
 Hubbard–Stratonovich fields, Green functions, estimators, and cutoff conditions.
 
-The solver produces the main-text interaction scan in Fig. 2(a–d), with
-`U1 = U` (`U >= 0`), `U2 = 0`, and `Delta = 0`. In solver input files, `U1`
-multiplies `(n_b - n_c)^2` and the legacy `U2` slot multiplies `(n_b + n_c)^2`
-(set to `U2 = 0` in all convergent BAFQMC runs per Theorem 1; the historical
-arXiv-v1 `U2 < 0` archive remains accessible only via `--scope historical`).
+The solver produces the interaction scan in Fig. 2(a–d), with `U >= 0` and
+`Delta = 0`. In `paramC_sets.txt`, the first row specifies `U mu` directly.
 
 ## Build and run
 
@@ -58,11 +55,9 @@ python src/number_conserving/run_paper.py \
   --manifest /path/to/manifest.json --output /path/to/new/results --mode analyze
 ```
 
-From the repository root, `python3 reproduce.py --scope main --model number_conserving`
-reproduces the eight Fig. 2(a–d) `U`-scan points (`--scope historical` accesses
-the seven archived arXiv-v1 `U2 < 0` provenance points excluded from the current
-manuscript). Physical and sampling parameters are listed in
-[the reproduction guide](../../benchmarks/paper/README.md).
+From the repository root, `python3 reproduce.py --model number_conserving`
+reproduces the eight Fig. 2(a–d) `U`-scan points. Physical and sampling
+parameters are listed in [the reproduction guide](../../benchmarks/paper/README.md).
 
 Use a QuSpin-enabled interpreter for ED, or pass `--python /path/to/python`.
 Use `--case ID` (repeatable) to select cases and `--dry-run` to inspect commands.
@@ -77,7 +72,7 @@ Manifest paths are relative to the manifest file:
     "ed_params": "inputs/example/params.json",
     "parameters": {
       "Lx": 3, "Ly": 3, "t": 1.0,
-      "U1": 1.5, "U2": 0.0, "beta": 4.0, "mu": -3.5
+      "U": 1.5, "beta": 4.0, "mu": -3.5
     }
   }]
 }
@@ -90,8 +85,9 @@ manifest. Stable free-boson points generate a fresh exact analytic reference in 
 standard errors, and ED differences for all valid samples. Missing or malformed
 output is an error.
 
-The full 3x2 live regression suite is `make benchmark-dqmc`; it uses the
-100000-bin interacting cases and can take approximately 10–15 minutes.
+The full 3x2 live regression suite is `make benchmark-dqmc`; it uses two
+100000-bin interacting cases plus one free analytic case and takes
+approximately 5–8 minutes.
 This suite is separate from the longer 3x3 paper production campaign.
 
 ## Source map
@@ -120,8 +116,8 @@ The optional QuSpin runtime tests separately exercise a tiny interacting ED
 calculation. The interacting 3x2 example is
 retained separately; it is not the default introductory run.
 
-Validation: the five-case live regression suite passed
-with the portable Intel/MKL build (all four interacting cases retain 100000
+Validation: the three-case live regression suite passed
+with the portable Intel/MKL build (both interacting cases retain 100000
 bins). The Python test suite and the optional two MPI runtime tests, tiny QuSpin
 runtime test, and memory-guard checkpoint test passed.
 

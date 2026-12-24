@@ -1,15 +1,15 @@
-0.5 0.0 -3.5
+0.5         -3.5
 3           3           10          0.1
 3           3           10
 10          2           1           1.5
 .false.     0
-.false.     0           1.0         1.0
-2           0.1         0.0         0.0
+.false.     0           1.0
+2           0.1         0.0
 
-U1_relative  U2_total    mu
+U           mu
 Nlx         Nly         Ltrot       Beta
 NlxTherm    NlyTherm    LtrotTherm
 Nwrap       Nbin        Nsweep      shiftLoc
 is_tau      Nthermal
-is_warm     Nwarm       shiftWarm1  shiftWarm2
-iniType     iniAmpl     iniBias1    iniBias2
+is_warm     Nwarm       shiftWarm
+iniType     iniAmpl     iniBias

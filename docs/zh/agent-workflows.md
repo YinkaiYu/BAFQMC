@@ -53,13 +53,13 @@ U (n_b - n_c)^2（U >= 0）。两个组分采用相同的正实数最近邻跃�
 python3 reproduce.py --output benchmarks/paper/output/paper-run
 ```
 
-默认（`--scope main`）包含当前论文图 2 的全部 15 个生产参数点、新生成的参考值、统计处理和 `benchmark_combined.pdf`。保留原始采样和 ED 设置。若执行中断，可用以下命令继续：
+默认包含论文图 2 的全部 15 个生产参数点、新生成的参考值、统计处理和 `benchmark_combined.pdf`。保留原始采样和 ED 设置。若执行中断，可用以下命令继续：
 
 ```bash
 python3 reproduce.py --output benchmarks/paper/output/paper-run --resume
 ```
 
-使用相同的范围、模型选择、解释器和数值库线程设置。已完成的阶段在重用前会经过验证；部分完成的阶段从初始输入重新启动。在报告完成前，请检查 `progress.json`、`observables.csv` 和 `figures/benchmark_combined.pdf`。
+使用相同的模型选择、解释器和数值库线程设置。已完成的阶段在重用前会经过验证；部分完成的阶段从初始输入重新启动。在报告完成前，请检查 `progress.json`、`observables.csv` 和 `figures/benchmark_combined.pdf`。
 
 ## 准备一个粒子数守恒研究计算点
 
@@ -92,7 +92,7 @@ manifest = {
 PY
 ```
 
-这是一个包含八个测量 bin 的安装检查示例。若要修改物理设置，需同步编辑 `paramC_sets.txt`、`params.json` 中的 `parameters` 对象以及 manifest 中该计算案例的 `parameters`。第一个数字行为 `U1 U2 mu`，第二行为 `Lx Ly Ltrot beta`。第四行包含 `Nwrap Nbin Nsweep shiftLoc`；`dtau=beta/Ltrot`。在超出安装示例范围时，应复制适当的正式计算预热设置。ED 的粒子壳层和收敛策略在 `params.json` 中。选择合适的块大小，使块数足以根据所需采样数估计 SEM。
+这是一个包含八个测量 bin 的安装检查示例。若要修改物理设置，需同步编辑 `paramC_sets.txt`、`params.json` 中的 `parameters` 对象以及 manifest 中该计算案例的 `parameters`。第一个数字行为 `U mu`，第二行为 `Lx Ly Ltrot beta`。第四行包含 `Nwrap Nbin Nsweep shiftLoc`；`dtau=beta/Ltrot`。在超出安装示例范围时，应复制适当的正式计算预热设置。ED 的粒子壳层和收敛策略在 `params.json` 中。选择合适的块大小，使块数足以根据所需采样数估计 SEM。
 
 检查命令后，对同一输出目录依次执行以下三个阶段：
 
@@ -116,7 +116,7 @@ mkdir -p runs/custom-pairing
 cp src/pairing/benchmarks/campaigns/triangle_pairing_pipeline_smoke.json runs/custom-pairing/manifest.json
 ```
 
-编辑 `parameters` 中的 `Lx`、`Ly`、`U1`（设为 $`U\ge0`$）、`U2`（收敛 BAFQMC 保持为 `0`）、`mu` 和 `beta`；编辑 `deltas` 进行扫描。当前跃迁参数保持 `t=1`。`dqmc_defaults` 包含 `dtau`、测量块数、预热步数、提议宽度和分块方式；`ed_defaults` 包含 `nmax` 和 `ncut`。根据所需分析一致性设置 `analysis_defaults.block_size`。复制的示例从八个测量 bin和较小的 ED 基开始。已发表的[配对 manifest](https://github.com/YinkaiYu/BAFQMC/blob/main/benchmarks/paper/data/pairing/manifest.json) 提供完整采样设置作为参考。
+编辑 `parameters` 中的 `Lx`、`Ly`、`U`（$`U\ge0`$）、`mu` 和 `beta`；编辑 `deltas` 进行扫描。当前跃迁参数保持 `t=1`。`dqmc_defaults` 包含 `dtau`、测量块数、预热步数、提议宽度和分块方式；`ed_defaults` 包含 `nmax` 和 `ncut`。根据所需分析一致性设置 `analysis_defaults.block_size`。复制的示例从八个测量 bin和较小的 ED 基开始。已发表的[配对 manifest](https://github.com/YinkaiYu/BAFQMC/blob/main/benchmarks/paper/data/pairing/manifest.json) 提供完整采样设置作为参考。
 
 ```bash
 python3 src/pairing/run_paper.py --manifest runs/custom-pairing/manifest.json --output runs/custom-pairing/results --mode init --seed 24681357 --dry-run

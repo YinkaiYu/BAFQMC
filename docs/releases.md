@@ -37,10 +37,9 @@ calculations described in [the development guide](development.md). Keep
 published benchmark inputs and processed data intact unless making an explicit,
 documented update to the model, input settings, or reference calculation.
 
-The default `python3 reproduce.py` command computes the 15 current manuscript
-Fig. 2 production points (`--scope main`). Its budget is approximately
-**11–20 hours, 16 GiB RAM, and 8 GiB free disk** on the reference desktop;
-see [the measured resource guide](../benchmarks/paper/RESOURCES.md).
+The default `python3 reproduce.py` command computes all 15 Fig. 2 production
+points. Its budget is approximately **11–20 hours, 16 GiB RAM, and 8 GiB free
+disk** on the reference desktop; see [the measured resource guide](../benchmarks/paper/RESOURCES.md).
 When a release changes production physics or benchmark inputs, rerun the
 affected production scans and record their parameters and results. Distinguish
 the completed checks from the full calculations in the release notes.
@@ -51,7 +50,7 @@ Commit the completed changes and inspect `git status --short`. Tag the exact
 validated commit with the new version, for example:
 
 ```bash
-release_tag=v0.1.3
+release_tag=v0.2.1
 git tag -a "$release_tag" -m "BAFQMC ${release_tag}"
 git push origin main
 git push origin "$release_tag"

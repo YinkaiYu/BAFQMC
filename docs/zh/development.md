@@ -16,9 +16,7 @@
 | 修改统计或图像输出 | `benchmarks/paper/analysis.py`、`plot_manuscript.py` |
 | 修改线性代数或随机数生成 | `src/common/` 及其数值不变量检查 |
 
-每个求解器的 Makefile 列出了当前启用的 Fortran 源文件。特别地，
-粒子数守恒求解器的 `globalK.f90` 和 `global_update.f90` 是保留的源文件，
-但不在当前可执行文件中编译。在扩展代码路径之前，请先检查构建列表。
+每个求解器的 Makefile 列出了当前启用的 Fortran 源文件；在扩展代码路径之前，请先检查构建列表。
 
 ## 与修改规模相称的检查
 

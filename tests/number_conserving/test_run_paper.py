@@ -19,7 +19,7 @@ class PaperRunnerTests(unittest.TestCase):
             root = Path(temp)
             inputs = root / 'inputs'
             inputs.mkdir()
-            params = {'Lx': 3, 'Ly': 3, 'U1': 0., 'U2': 0., 'beta': 4.,
+            params = {'Lx': 3, 'Ly': 3, 'U': 0., 'beta': 4.,
                       'mu': -3.5, 't': 1., 'max_total_particles': 10}
             (inputs / 'params.json').write_text(json.dumps({'parameters': params}))
             manifest = root / 'manifest.json'
@@ -44,7 +44,7 @@ class PaperRunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / 'results.json'
             command = [python, str(ROOT / 'benchmarks/ed/EDtriangle_quspin_3x3.py'),
-                       '--Lx', '3', '--Ly', '3', '--U1', '0', '--U2', '1',
+                       '--Lx', '3', '--Ly', '3', '--U', '1',
                        '--beta', '.5', '--mu', '-5', '--max-total-particles', '1',
                        '--output', str(output)]
             rejected = subprocess.run(command + ['--dense-memory-cap-gib', '1e-9'],

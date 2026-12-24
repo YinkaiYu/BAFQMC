@@ -34,9 +34,9 @@ follow these Markdown instructions; no particular agent service is required.
 - Report what actually ran, its parameters, and the output paths. A smoke run
   is an installation check; a full reproduction runs all selected production
   points with their defined statistics and reference settings.
-- Use the paper's notation in formulas: interaction strength `U` (mapped to
-  solver input `U1 = U` with `U2 = 0`), creation operators `b^+,c^+`, and the
-  paper's pairing sign. Explain code-variable and phase mappings explicitly. Use fenced
+- Use the paper's notation in formulas: interaction strength `U`, creation
+  operators `b^+,c^+`, and the paper's pairing sign. Explain code-variable and
+  phase mappings explicitly. Use fenced
   `math` blocks and protected inline math (`$` + backticks) for GitHub-rendered
   LaTeX; put copyable agent requests in separate fenced `text` blocks.
 - Use plain scientific language. Numerical comparisons should retain every
@@ -75,7 +75,7 @@ does this automatically. An alternative ED environment can be supplied with
 | `benchmarks/paper/production.py` | Stage execution, provenance, and continuation |
 | `benchmarks/paper/analysis.py` | Means, blocking, references, and output tables |
 | `benchmarks/paper/manuscript.py` | Benchmark-group selection and figure notation |
-| `benchmarks/paper/plot_manuscript.py` | Main Fig. 2 benchmark grid (and optional historical plot) |
+| `benchmarks/paper/plot_manuscript.py` | Paper Fig. 2 benchmark grid (`benchmark_combined.pdf`) |
 | `benchmarks/paper/data/` | Paper inputs and compact processed benchmark data |
 | `src/number_conserving/src/` | Number-conserving Fortran solver |
 | `src/pairing/src/` | Full Nambu Fortran solver with onsite pairing |
@@ -108,14 +108,11 @@ choices that materially determine the calculation.
 Read [docs/algorithm.md](docs/algorithm.md) and the relevant solver physics
 guide before changing a kernel or estimator.
 
-- In the revised manuscript, the benchmark interaction is `U*(n_b-n_c)^2` with
-  `U >= 0`, entered in solver inputs as `U1 = U` and `U2 = 0`. By Theorem 1,
-  positive squared-channel couplings (`g_gamma > 0`, here `U >= 0` and `U2 = 0`)
-  are necessary and sufficient for finite bosonic traces across all
-  auxiliary-field configurations. The solver input format retains a legacy `U2`
-  slot for `(n_b+n_c)^2` solely for backward compatibility, fixed-field tests,
-  and historical arXiv-v1 provenance; `U2 < 0` violates Theorem 1 and is
-  excluded from the current manuscript benchmarks.
+- The benchmark interaction is `U*(n_b-n_c)^2` with `U >= 0`, entered directly
+  as `U` in `paramC_sets.txt`. By Theorem 1, positive squared-channel couplings
+  (`g_gamma > 0`, here `U >= 0`) together with strictly positive free excitation
+  energies are necessary and sufficient for finite bosonic traces across all
+  auxiliary-field configurations.
 - Positive `t=1` is the frustrated triangular hopping convention. The trace
   uses `H - mu*N`; `energy_density` contains physical energy per site,
   excluding `-mu*N`. The paper plots `-E = -Lx*Ly*energy_density`.
@@ -132,7 +129,7 @@ guide before changing a kernel or estimator.
   K estimators require commensurate sizes, with both lengths multiples of 3.
   A multisublattice model has `Ns=nsub*Lx*Ly` and requires physical intracell
   positions, bond indices, Fourier form factors, and corresponding normalization.
-- With `U2 = 0` and `U >= 0`, `mu < -3*t - abs(Delta)` guarantees strictly
+- With `U >= 0`, `mu < -3*t - abs(Delta)` guarantees strictly
   positive free Bogoliubov excitation energies and hence a finite bosonic trace
   for every auxiliary-field configuration (Theorem 1). Both the `U` scan
   (`Delta = 0`) and the `Delta` scan (`U = 1`) satisfy this bound and preserve
@@ -199,17 +196,16 @@ The default command is a **full** production calculation:
 python3 reproduce.py --output benchmarks/paper/output/paper-run
 ```
 
-It runs all 15 current manuscript Fig. 2 points (8 `U`-scan + 7 `Delta`-scan
-points), approximately 11–20 hours on the reference desktop, with 16 GiB RAM
-and 8 GiB free disk recommended. Read
+It runs all 15 Fig. 2 points (8 `U`-scan + 7 `Delta`-scan points),
+approximately 11–20 hours on the reference desktop, with 16 GiB RAM and
+8 GiB free disk recommended. Read
 [benchmarks/paper/RESOURCES.md](benchmarks/paper/RESOURCES.md). Use the full run
 when the user requests reproduction; routine documentation checks do not
-require production sampling. The `--scope` selectors (`main`, `historical`,
-`all`) and `--model` select subsets (`--scope historical` accesses the 7
-archived arXiv-v1 `U2 < 0` provenance points excluded from the current
-manuscript). Continue with the same selection, output directory,
-and environment plus `--resume`; completed stages are verified before reuse.
-Continuation restarts an interrupted stage from its initial inputs.
+require production sampling. Use `--model number_conserving` or
+`--model pairing` to run a single solver row. Continue with the same model
+selection, output directory, and environment plus `--resume`; completed stages
+are verified before reuse. Continuation restarts an interrupted stage from its
+initial inputs.
 
 ## Data and changes
 

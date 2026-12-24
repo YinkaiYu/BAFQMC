@@ -3,13 +3,6 @@ module OperatorHubbard_mod
     implicit none
     public
 
-    ! The public Hamiltonian convention is
-    !   U1 (n_b-n_c)^2 + U2 (n_b+n_c)^2,
-    ! with U1 >= 0 and U2 <= 0.  Keep the channel identifiers explicit:
-    ! the sign of a coupling no longer determines which operator it is.
-    integer, parameter :: CHANNEL_RELATIVE = 1
-    integer, parameter :: CHANNEL_TOTAL    = 2
-    
     type :: AccCounter
         real(kind=8), private :: NC_eff_up, ACC_eff_up
         real(kind=8), public :: acc
@@ -38,16 +31,15 @@ module OperatorHubbard_mod
     end type PhaseCounter
     
     type :: OperatorHubbard
-        integer, private :: IUflag
+        ! Imaginary Hubbard-Stratonovich coupling alpha = i * sqrt(2 U Delta tau) for U (n_b - n_c)^2 (U >= 0).
         real(kind=8), private :: Uvalue
-        complex(kind=8), private :: alpha ! = sqrt(-2UΔτ)
+        complex(kind=8), private :: alpha
         complex(kind=8), private :: gaussian
         complex(kind=8), private :: expalpha
         complex(kind=8), private :: expalpha_minus
 
         complex(kind=8), public :: Delta(Nsec, Nsec)
         complex(kind=8), public :: ratio_gaussian
-        complex(kind=8), public :: ratio_constant
         type(AccCounter), public :: Acc_U_local, Acc_U_therm
         type(PhaseCounter), public :: Phase_U_local
     contains
@@ -59,30 +51,17 @@ module OperatorHubbard_mod
     end type OperatorHubbard
     
 contains
-    subroutine opU_set(this, Uvalue, channel)
+    subroutine opU_set(this, Uvalue)
         class(OperatorHubbard), intent(inout) :: this
         real(kind=8), intent(in) :: Uvalue
-        integer, intent(in) :: channel
-        this%IUflag = 0
         this%Uvalue = 0.0d0
         this%alpha = dcmplx( 0.d0, 0.d0 )
-        if (channel /= CHANNEL_RELATIVE .and. channel /= CHANNEL_TOTAL) then
-            error stop "invalid pairing HS channel"
+        if (Uvalue < -Zero) then
+            error stop "U must be non-negative"
         endif
-        if (channel == CHANNEL_RELATIVE .and. Uvalue < -Zero) then
-            error stop "paper U1 (relative-density coupling) must be non-negative"
-        endif
-        if (channel == CHANNEL_TOTAL .and. Uvalue > Zero) then
-            error stop "paper U2 (total-density coupling) must be non-positive"
-        endif
-        if (abs(Uvalue) > Zero) then
-            this%IUflag = channel
+        if (Uvalue > Zero) then
             this%Uvalue = Uvalue
-            if (channel == CHANNEL_TOTAL) then
-                this%alpha = dcmplx( sqrt(-2.d0 * Uvalue * Dtau), 0.d0 )
-            else
-                this%alpha = dcmplx( 0.d0, sqrt(2.d0 * Uvalue * Dtau) )
-            endif
+            this%alpha = dcmplx( 0.d0, sqrt(2.d0 * Uvalue * Dtau) )
         endif
         return
     end subroutine opU_set
@@ -90,7 +69,7 @@ contains
     subroutine opU_get_exp(this, phi, nflag)
         class(OperatorHubbard), intent(inout) :: this
         integer, intent(in) :: nflag ! +1 or -1; propagating direction
-        real(kind=8), intent(in) :: phi ! space time local auxiliary field value, for phi_1 or phi_2
+        real(kind=8), intent(in) :: phi ! space-time auxiliary field
         this%gaussian = dcmplx( exp(-0.5d0 * phi * phi), 0.d0 )
         this%expalpha = exp( this%alpha * phi * nflag )
         this%expalpha_minus = exp( - this%alpha * phi * nflag )
@@ -102,37 +81,22 @@ contains
         real(kind=8), intent(in) :: phi_old, phi_new
         real(kind=8) :: delta_phi
         complex(kind=8) :: gaussian_old, gaussian_new
-        complex(kind=8) :: expalpha_old, expalpha_new
         complex(kind=8) :: expdelta_p, expdelta_m
         call this%get_exp(phi_old, 1)
         gaussian_old = this%gaussian
-        expalpha_old = this%expalpha
         call this%get_exp(phi_new, 1)
         gaussian_new = this%gaussian
-        expalpha_new = this%expalpha
         this%ratio_gaussian = gaussian_new / gaussian_old
-        this%ratio_constant = dcmplx(1.d0, 0.d0)
-        if (this%IUflag == CHANNEL_TOTAL) then
-            this%ratio_constant = expalpha_old / expalpha_new ! Nambu normal-ordering constant
-        endif
-        ! calculate the Delta matrix for ratio_det
+        ! Nambu diagonal entries for (n_b - n_c) are (+1, -1, -1, +1) with zero trace.
         this%Delta = dcmplx(0.d0,0.d0)
         delta_phi = phi_new - phi_old
         call this%get_exp(delta_phi, 1)
-        expdelta_p = this%expalpha        ! exp(   alpha * (phi'-phi) )
-        expdelta_m = this%expalpha_minus  ! exp( - alpha * (phi'-phi) )
-        if (this%IUflag == CHANNEL_TOTAL) then ! U2 total-density term
-            this%Delta(1,1) = expdelta_p - dcmplx(1.d0, 0.d0)
-            this%Delta(2,2) = expdelta_p - dcmplx(1.d0, 0.d0)
-            this%Delta(3,3) = expdelta_m - dcmplx(1.d0, 0.d0)
-            this%Delta(4,4) = expdelta_m - dcmplx(1.d0, 0.d0)
-        endif
-        if (this%IUflag == CHANNEL_RELATIVE) then ! U1 relative-density term
-            this%Delta(1,1) = expdelta_p - dcmplx(1.d0, 0.d0)
-            this%Delta(2,2) = expdelta_m - dcmplx(1.d0, 0.d0)
-            this%Delta(3,3) = expdelta_m - dcmplx(1.d0, 0.d0)
-            this%Delta(4,4) = expdelta_p - dcmplx(1.d0, 0.d0)
-        endif
+        expdelta_p = this%expalpha
+        expdelta_m = this%expalpha_minus
+        this%Delta(1,1) = expdelta_p - dcmplx(1.d0, 0.d0)
+        this%Delta(2,2) = expdelta_m - dcmplx(1.d0, 0.d0)
+        this%Delta(3,3) = expdelta_m - dcmplx(1.d0, 0.d0)
+        this%Delta(4,4) = expdelta_p - dcmplx(1.d0, 0.d0)
         return
     end subroutine opU_get_delta
     
@@ -152,18 +116,10 @@ contains
         i4 = Latt%inv_dim_list(i_site, 4)
 
         call this%get_exp(phi, nflag)
-        if (this%IUflag == CHANNEL_TOTAL) then ! U2 total-density term
-            Mat(i1,1:Ndim) = this%expalpha * Mat(i1,1:Ndim)
-            Mat(i2,1:Ndim) = this%expalpha * Mat(i2,1:Ndim)
-            Mat(i3,1:Ndim) = this%expalpha_minus * Mat(i3,1:Ndim)
-            Mat(i4,1:Ndim) = this%expalpha_minus * Mat(i4,1:Ndim)
-        endif
-        if (this%IUflag == CHANNEL_RELATIVE) then ! U1 relative-density term
-            Mat(i1,1:Ndim) = this%expalpha * Mat(i1,1:Ndim)
-            Mat(i2,1:Ndim) = this%expalpha_minus * Mat(i2,1:Ndim)
-            Mat(i3,1:Ndim) = this%expalpha_minus * Mat(i3,1:Ndim)
-            Mat(i4,1:Ndim) = this%expalpha * Mat(i4,1:Ndim)
-        endif
+        Mat(i1,1:Ndim) = this%expalpha * Mat(i1,1:Ndim)
+        Mat(i2,1:Ndim) = this%expalpha_minus * Mat(i2,1:Ndim)
+        Mat(i3,1:Ndim) = this%expalpha_minus * Mat(i3,1:Ndim)
+        Mat(i4,1:Ndim) = this%expalpha * Mat(i4,1:Ndim)
         return
     end subroutine opU_mmult_R
     
@@ -183,18 +139,10 @@ contains
         j4 = Latt%inv_dim_list(j_site, 4)
 
         call this%get_exp(phi, nflag)
-        if (this%IUflag == CHANNEL_TOTAL) then ! U2 total-density term
-            Mat(1:Ndim,j1) = Mat(1:Ndim,j1) * this%expalpha
-            Mat(1:Ndim,j2) = Mat(1:Ndim,j2) * this%expalpha
-            Mat(1:Ndim,j3) = Mat(1:Ndim,j3) * this%expalpha_minus
-            Mat(1:Ndim,j4) = Mat(1:Ndim,j4) * this%expalpha_minus
-        endif
-        if (this%IUflag == CHANNEL_RELATIVE) then ! U1 relative-density term
-            Mat(1:Ndim,j1) = Mat(1:Ndim,j1) * this%expalpha
-            Mat(1:Ndim,j2) = Mat(1:Ndim,j2) * this%expalpha_minus
-            Mat(1:Ndim,j3) = Mat(1:Ndim,j3) * this%expalpha_minus
-            Mat(1:Ndim,j4) = Mat(1:Ndim,j4) * this%expalpha
-        endif
+        Mat(1:Ndim,j1) = Mat(1:Ndim,j1) * this%expalpha
+        Mat(1:Ndim,j2) = Mat(1:Ndim,j2) * this%expalpha_minus
+        Mat(1:Ndim,j3) = Mat(1:Ndim,j3) * this%expalpha_minus
+        Mat(1:Ndim,j4) = Mat(1:Ndim,j4) * this%expalpha
         return
     end subroutine opU_mmult_L
     

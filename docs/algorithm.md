@@ -50,21 +50,11 @@ $`\hat c_{\mathrm{code}}=-\hat c_{\mathrm{paper}}`$, so the code's pair term
 has a plus sign at the same input $`\Delta`$. This is the same physical model.
 The implementation's Nambu order is $`(b,c,b^+,c^+)`$ in that code basis.
 
-In solver input files (`paramC_sets.txt`), $`U`$ enters as `U1 = U` with
-`U2 = 0`. For backward compatibility and fixed-field testing, the executables
-retain a second input slot `U2` multiplying $`(\hat n_{b,i}+\hat n_{c,i})^2`$,
-giving the general code interaction
-
-```math
-\hat H_{U,\mathrm{code}}=\sum_i\left[(U_1+U_2)(\hat n_{b,i}^2+\hat n_{c,i}^2)
-+2(U_2-U_1)\hat n_{b,i}\hat n_{c,i}\right].
-```
-
-By Theorem 1, $`U_2<0`$ has a real HS coupling whose bosonic trace diverges at
-large auxiliary fields; all current manuscript benchmarks therefore set
-$`U_2=0`$. The squared densities include their linear number terms; when
-translating from a model written with $`n(n-1)`$, carry the resulting
-chemical-potential shift into both BAFQMC and ED.
+In solver input files (`paramC_sets.txt`), $`U\geq0`$ is entered directly as the
+first parameter `U`. Note that the squared density operator includes its linear
+number term ($`\hat n^2=\hat n(\hat n-1)+\hat n`$); when translating from a
+model written with $`\hat n(\hat n-1)`$, carry the resulting chemical-potential
+shift into both BAFQMC and ED.
 
 ## Triangular lattice
 
@@ -127,7 +117,7 @@ Density and energy measurements remain available on other lattice sizes.
 | --- | --- |
 | Lattice dimensions $`L_x,L_y`$ | Runtime inputs `Nlx,Nly`; BAFQMC accepts different positive lattice lengths |
 | Temperature $`\beta`$ and time step $`\Delta\tau=\beta/L_\tau`$ | Runtime inputs `Beta,Ltrot` |
-| Interaction strength $`U`$ and chemical potential $`\mu`$ | Runtime inputs `U1` (set to $`U`$), `U2` (set to `0` for convergent runs), and `mu` |
+| Interaction strength $`U`$ and chemical potential $`\mu`$ | Runtime inputs `U` ($`U\ge0`$) and `mu` |
 | Real onsite pairing $`\Delta`$ | Runtime input `RDelta` in the paired solver |
 | Hopping $`t`$ | Set to `RT=1.d0` by `Params_set` in each solver's `src/calc_basic.f90`; change the implementation and rebuild to vary it |
 | Crystal geometry, bond amplitudes, extra interactions or pairing patterns | Model development; use the [extension guide](model-development.md) |
@@ -168,20 +158,16 @@ with determinant square root. Local field updates, stabilized propagation, and
 Wick estimators are implemented in Fortran; Python handles ED, campaigns, and
 analysis.
 
-(The executables also retain a legacy `U2 <= 0` slot with real coupling
-$`\sqrt{-2\Delta\tau U_2}\,\phi_2(\hat n_{b,i}+\hat n_{c,i})`$ for backward
-compatibility and fixed-field testing; by Theorem 1, $`U_2<0`$ violates trace
-convergence at large auxiliary fields and is set to zero in all convergent
-simulations.) For a new Hamiltonian, establish both Theorem 1 (trace
-convergence) and Theorem 2 (TRS protection) together with its implementation,
-as explained in the [model-development guide](model-development.md).
+For a new Hamiltonian, establish both Theorem 1 (trace convergence) and
+Theorem 2 (TRS protection) together with its implementation, as explained in
+the [model-development guide](model-development.md).
 
 ## Benchmark models and observables
 
 | Scan | Hamiltonian parameters | Geometry and ensemble |
 | --- | --- | --- |
-| Interaction scan (Fig. 2a–d) | $`U=0,\dots,2`$ (`U1=U, U2=0`), $`\Delta=0`$ | $`3\times3`$, $`t=1`$, $`\beta=4`$, $`\mu=-3.5`$ |
-| Pairing scan (Fig. 2e–h) | $`U=1`$ (`U1=1, U2=0`), $`\Delta=0,\dots,0.3`$ | $`3\times3`$, $`t=1`$, $`\beta=4`$, $`\mu=-5`$ |
+| Interaction scan (Fig. 2a–d) | $`U=0,\dots,2`$, $`\Delta=0`$ | $`3\times3`$, $`t=1`$, $`\beta=4`$, $`\mu=-3.5`$ |
+| Pairing scan (Fig. 2e–h) | $`U=1`$, $`\Delta=0,\dots,0.3`$ | $`3\times3`$, $`t=1`$, $`\beta=4`$, $`\mu=-5`$ |
 
 The paper writes the pair term with a minus sign. Its operators and the
 implementation's operators are related by

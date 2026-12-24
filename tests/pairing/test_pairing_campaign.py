@@ -14,8 +14,7 @@ EXPECTED_DELTAS = [0.0, 0.1, 0.2, 0.3, 0.4]
 EXPECTED_SHARED_PARAMS = {
     "Lx": 3,
     "Ly": 3,
-    "U1": 1.0,
-    "U2": 0.0,
+    "U": 1.0,
     "beta": 4.0,
     "mu": -3.5,
 }
@@ -108,7 +107,7 @@ class PairingCampaignTests(unittest.TestCase):
         raise AssertionError(f"default_manifest did not expose cases: {manifest!r}")
 
 
-    def test_write_dqmc_case_paramc_first_data_row_has_u1_u2_mu_rdelta(self) -> None:
+    def test_write_dqmc_case_paramc_first_data_row_has_u_mu_rdelta(self) -> None:
         case = self._default_cases()[0]
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -122,7 +121,7 @@ class PairingCampaignTests(unittest.TestCase):
             ]
             first_data_row = non_comment_lines[0]
             tokens = first_data_row.split()
-            self.assertEqual(len(tokens), 4)
+            self.assertEqual(len(tokens), 3)
             try:
                 values = [float(value) for value in tokens]
             except ValueError as exc:
@@ -130,12 +129,11 @@ class PairingCampaignTests(unittest.TestCase):
                     "first nonempty non-comment paramC_sets.txt line must be numeric"
                 ) from exc
 
-            self.assertEqual(len(values), 4)
+            self.assertEqual(len(values), 3)
             self.assertEqual(
                 values,
                 [
-                    float(_param(case, "U1")),
-                    float(_param(case, "U2")),
+                    float(_param(case, "U")),
                     float(_param(case, "mu")),
                     float(_param(case, "Delta")),
                 ],

@@ -58,7 +58,7 @@ python3 reproduce.py --output benchmarks/paper/output/paper-run
 ```
 
 第二条命令完成编译和运行 BAFQMC、计算 ED 参考值，然后从新测量数据
-生成表格和图像。共涵盖当前论文图 2 的全部 15 个基准点：8 个 $`U`$ 扫描点和 7 个 $`\Delta`$ 扫描点。
+生成表格和图像。共涵盖论文图 2 的全部 15 个基准点：8 个 $`U`$ 扫描点和 7 个 $`\Delta`$ 扫描点。
 每个生产点使用 100000 个测量 bin 以及原始输入设置。
 在参考桌面 CPU 上，请预留 **11–20 小时**、**16 GiB 内存**（约 8 GiB 可供计算使用）
 以及 **8 GiB 可用磁盘空间**。详见[实测资源估计](./benchmarks-paper-resources.md)。
@@ -85,15 +85,14 @@ python3 reproduce.py --output benchmarks/paper/output/paper-run --resume
 根运行器自动管理临时目录；使用 `--work-dir /path/to/empty/linux-scratch`
 可手动指定临时目录位置。
 
-若只复现某一部分：
+若只复现图 2 的其中一行：
 
 ```bash
-python3 reproduce.py --scope main --model number_conserving
-python3 reproduce.py --scope main --model pairing
-python3 reproduce.py --scope historical  # 仅查看历史 arXiv v1 U2<0 溯源数据
+python3 reproduce.py --model number_conserving
+python3 reproduce.py --model pairing
 ```
 
-不带参数的 `python3 reproduce.py` 默认计算当前论文图 2 的 15 个算例（`--scope main`）。
+不带参数的 `python3 reproduce.py` 默认计算全部 15 个论文基准点。
 `--mode plot` 可在不重新计算的情况下基于已存储的处理数据重新绘图。
 所有阶段的列表和数据约定详见[复现指南](./benchmarks-paper-readme.md)。
 

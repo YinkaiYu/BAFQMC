@@ -29,8 +29,7 @@ EXPECTED_ED_PARAMETER_FIELDS = (
     "Ly",
     "beta",
     "mu",
-    "U1",
-    "U2",
+    "U",
 )
 
 ED_REFERENCE_OBSERVABLES = {
@@ -48,8 +47,6 @@ ED_REFERENCE_OBSERVABLES = {
     "num_do",
 }
 
-NEGATIVE_U2_TRUSTED_LOW_DENSITY_MAX_TOTAL = 5.0e-2
-NEGATIVE_U2_TRUSTED_LOW_DENSITY_MIN_SHELLS = 6
 IMAGINARY_ROUNDOFF_ATOL = 1.0e-14
 
 
@@ -328,7 +325,7 @@ def ed_target_observables(
 
 
 def free_boson_reference_observables(parameters: dict[str, Any]) -> dict[str, float]:
-    """Return exact grand-canonical observables for the stable U1=U2=0 case."""
+    """Return exact grand-canonical observables for the stable U=0 case."""
 
     lx = int(parameters["Lx"])
     ly = int(parameters["Ly"])
@@ -336,12 +333,9 @@ def free_boson_reference_observables(parameters: dict[str, Any]) -> dict[str, fl
     beta = float(parameters["beta"])
     mu = float(parameters["mu"])
     t = float(parameters.get("t", 1.0))
-    u1 = float(parameters.get("U1", 0.0))
-    u2 = float(parameters.get("U2", 0.0))
-    if not math.isclose(u1, 0.0, rel_tol=0.0, abs_tol=1.0e-14):
-        raise ValueError("free-boson reference requires U1=U2=0")
-    if not math.isclose(u2, 0.0, rel_tol=0.0, abs_tol=1.0e-14):
-        raise ValueError("free-boson reference requires U2=0")
+    u = float(parameters.get("U", 0.0))
+    if not math.isclose(u, 0.0, rel_tol=0.0, abs_tol=1.0e-14):
+        raise ValueError("free-boson reference requires U=0")
     if beta <= 0.0:
         raise ValueError("free-boson reference requires beta > 0")
 
@@ -407,15 +401,14 @@ def free_boson_reference_result(
     parameters: dict[str, Any],
     expected_policy: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build an ED-shaped exact reference payload for stable U1=U2=0 cases."""
+    """Build an ED-shaped exact reference payload for stable U=0 cases."""
 
     reference_parameters = {
         "Lx": int(parameters["Lx"]),
         "Ly": int(parameters["Ly"]),
         "beta": float(parameters["beta"]),
         "mu": float(parameters["mu"]),
-        "U1": float(parameters.get("U1", 0.0)),
-        "U2": float(parameters.get("U2", 0.0)),
+        "U": float(parameters.get("U", 0.0)),
         "t": float(parameters.get("t", 1.0)),
     }
     if expected_policy is not None and "max_total_particles" in expected_policy:
@@ -845,15 +838,15 @@ def ed_reference_reliable(result: dict[str, Any]) -> ReliabilityDecision:
     if tail_check is not None:
         return ReliabilityDecision(False, "unreliable", tail_check)
     try:
-        u2 = float(parameters.get("U2"))
+        u = float(parameters.get("U"))
     except (TypeError, ValueError):
         return ReliabilityDecision(
             reliable=False,
             kind="unreliable",
-            reason="missing_or_invalid_u2",
+            reason="missing_or_invalid_u",
         )
 
-    if status == "converged" and u2 >= 0.0:
+    if status == "converged" and u >= 0.0:
         try:
             tolerance = float(policy["tail_tolerance"])
             min_completed_shells = int(policy.get("min_completed_shells", 0))
@@ -879,52 +872,12 @@ def ed_reference_reliable(result: dict[str, Any]) -> ReliabilityDecision:
         return ReliabilityDecision(
             reliable=True,
             kind="tail_converged",
-            reason="converged_nonnegative_u2",
-        )
-    if status == "low_density_cutoff_accepted" and u2 < 0.0:
-        try:
-            max_density_total = float(policy["max_density_total"])
-            min_completed_shells = int(policy["min_completed_shells"])
-            density_total = float(observables["density_total"])
-        except (KeyError, TypeError, ValueError):
-            return ReliabilityDecision(
-                reliable=False,
-                kind="unreliable",
-                reason="missing_or_invalid_low_density_cutoff_policy",
-            )
-        if density_total > max_density_total:
-            return ReliabilityDecision(
-                reliable=False,
-                kind="unreliable",
-                reason="density_exceeds_cutoff",
-            )
-        if completed_shells < min_completed_shells:
-            return ReliabilityDecision(
-                reliable=False,
-                kind="unreliable",
-                reason="insufficient_completed_shells",
-            )
-        if completed_shells < NEGATIVE_U2_TRUSTED_LOW_DENSITY_MIN_SHELLS:
-            return ReliabilityDecision(
-                reliable=False,
-                kind="unreliable",
-                reason="insufficient_low_density_window_shells",
-            )
-        if density_total > NEGATIVE_U2_TRUSTED_LOW_DENSITY_MAX_TOTAL:
-            return ReliabilityDecision(
-                reliable=False,
-                kind="unreliable",
-                reason="density_exceeds_trusted_low_density_window",
-            )
-        return ReliabilityDecision(
-            reliable=True,
-            kind="finite_window",
-            reason="negative_u2_low_density_cutoff_accepted",
+            reason="converged_nonnegative_u",
         )
     return ReliabilityDecision(
         reliable=False,
         kind="unreliable",
-        reason=f"unsupported_ed_status: status={status}, U2={u2}",
+        reason=f"unsupported_ed_status: status={status}, U={u}",
     )
 
 
@@ -945,12 +898,7 @@ def _finite_required_values(values: dict[str, Any], required: set[str]) -> str |
 def _is_free_boson_case(parameters: dict[str, Any]) -> bool:
     try:
         return math.isclose(
-            float(parameters.get("U1")),
-            0.0,
-            rel_tol=0.0,
-            abs_tol=1.0e-14,
-        ) and math.isclose(
-            float(parameters.get("U2")),
+            float(parameters.get("U")),
             0.0,
             rel_tol=0.0,
             abs_tol=1.0e-14,

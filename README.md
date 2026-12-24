@@ -77,11 +77,8 @@ $`\mathbf a_2-\mathbf a_1`$, including their reverse directions and periodic
 images. The benchmarks use $`3\times3`$ clusters and measure $`\rho`$, $`-E`$,
 $`S_{\mathrm{SF}}(K)`$, and $`S_{\mathrm{DW}}(K)`$.
 
-In solver input files (`paramC_sets.txt`), $`U`$ enters as `U1 = U` with
-`U2 = 0` (the second input slot `U2` is retained only for backward
-compatibility and historical arXiv-v1 provenance). The [model, lattice, and
-parameter guide](docs/algorithm.md) explains the ensemble, HS fields, and
-reference calculations.
+The [model, lattice, and parameter guide](docs/algorithm.md) explains the
+ensemble, Hubbard–Stratonovich fields, and reference calculations.
 
 **Want to study another model?** The [model-development guide](docs/model-development.md)
 and dedicated agent skill explain how to extend the lattice, hopping,

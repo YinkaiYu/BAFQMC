@@ -92,11 +92,10 @@
     "Ly": 2,
     "Nbin": 1,
     "Nsweep": 1,
-    "U1": 0.0,
-    "U2": 0.0,
+    "U": 0.0,
     "beta": 3.0,
     "mu": -2.5,
     "t": 1.0
   },
-  "source": "Free-boson analytic reference for U1=U2=0. This live-suite case verifies executable and observable normalization without Monte Carlo convergence."
+  "source": "Free-boson analytic reference for U=0. This live-suite case verifies executable and observable normalization without Monte Carlo convergence."
 }

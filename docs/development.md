@@ -17,10 +17,8 @@ in the installed Linux environment.
 | Change statistics or figure output | `benchmarks/paper/analysis.py`, `plot_manuscript.py` |
 | Change linear algebra or RNG | `src/common/` and its numerical invariant checks |
 
-Each solver's Makefile lists the active Fortran sources. In particular,
-number-conserving `globalK.f90` and `global_update.f90` are retained source
-files outside the active executable. Check the build list before extending a
-code path.
+Each solver's Makefile lists the active Fortran sources; check the build list
+before extending a code path.
 
 ## Checks proportionate to the change
 

@@ -116,7 +116,7 @@ def main() -> int:
                     raise FileNotFoundError(ed_params)
                 target = output / case['id'] / 'ed'
                 parameters = json.loads(ed_params.read_text())['parameters']
-                is_free = float(parameters['U1']) == 0.0 and float(parameters['U2']) == 0.0
+                is_free = float(parameters['U']) == 0.0
                 command = [] if is_free else [
                     args.python, str(ROOT / 'benchmarks' / 'ed' / 'EDtriangle_quspin_3x3.py'),
                     '--params', str(ed_params), '--output', str(target / 'results.json'),

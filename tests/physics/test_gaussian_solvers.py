@@ -124,11 +124,11 @@ class GaussianSolverTests(unittest.TestCase):
         for name in ("paramC_sets.txt", "confin.txt", "seeds.txt", "params.json"):
             shutil.copy2(source / name, inputs / name)
         rows = (inputs / "paramC_sets.txt").read_text().splitlines()
-        rows[0] = f"0.0 0.0 {MU}"
+        rows[0] = f"0.0 {MU}"
         rows[1] = f"3 3 100 {BETA}"
         rows[2] = "3 3 100"
         rows[3] = f"{nwrap} {NBIN} 1 1.0"
-        rows[5] = ".false. 0 1.0 1.0"
+        rows[5] = ".false. 0 1.0"
         (inputs / "paramC_sets.txt").write_text("\n".join(rows) + "\n")
         manifest = {"cases": [{"id": "gaussian", "input_dir": "inputs"}]}
         path = work / "manifest.json"
@@ -144,7 +144,7 @@ class GaussianSolverTests(unittest.TestCase):
         work.mkdir()
         source = ROOT / "src/pairing/benchmarks/campaigns/triangle_pairing_pipeline_smoke.json"
         manifest = json.loads(source.read_text())
-        manifest["parameters"].update(U1=0.0, U2=0.0, mu=MU, beta=BETA)
+        manifest["parameters"].update(U=0.0, mu=MU, beta=BETA)
         manifest["deltas"] = [delta]
         manifest["dqmc_defaults"].update(Nbin=NBIN, Nwrap=nwrap, dtau=0.01,
                                           is_warm=False, Nwarm=0)

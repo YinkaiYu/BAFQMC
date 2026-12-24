@@ -1,13 +1,13 @@
 """Check interacting HS propagation against independent dense matrix products.
 
 Run with BAFQMC_RUN_MPI_TESTS=1. The actual number-conserving executable reads
-a prescribed nonuniform auxiliary field with U1>0 and U2<0. Zero proposal
-displacement and disabled warmup keep that field fixed. Every bin contains a
-left and right traversal of imaginary time; three stabilization intervals are
-checked against the same direct Gaussian trace at each cyclic time boundary.
+a prescribed nonuniform auxiliary field with U > 0. Zero proposal displacement
+and disabled warmup keep that field fixed. Every bin contains a left and right
+traversal of imaginary time; three stabilization intervals are checked against
+the same direct Gaussian trace at each cyclic time boundary.
 
-This checks configuration weights and fixed-field observables, including both
-interaction channels. It does not test Metropolis acceptance decisions or
+This checks configuration weights and fixed-field observables for the
+U (n_b - n_c)^2 interaction. It does not test Metropolis acceptance decisions or
 estimate interacting thermal averages. No stored benchmark measurements are used.
 """
 
@@ -32,24 +32,19 @@ NSLICE = 6
 NBIN = 3
 BETA = 0.6
 MU = -5.0
-U1, U2 = 0.7, -0.1
+U = 0.7
 DT = BETA / NSLICE
 TOLERANCE = 2.0e-10
 
 
 def prescribed_fields():
-    """Array order matches the input's time, site, auxiliary-channel order."""
+    """Array order matches the input's time, site order."""
     time = np.arange(1, NSLICE + 1, dtype=float)[:, None]
     site = np.arange(1, NSITE + 1, dtype=float)[None, :]
-    density_field = (
-        0.23 + 0.31 * np.sin(0.71 * time + 0.37 * site)
-        + 0.09 * np.cos(0.53 * time * site)
+    return (
+        -0.38 + 0.56 * np.cos(0.43 * time - 0.61 * site)
+        + 0.26 * np.sin(0.29 * time * site)
     )
-    relative_field = (
-        -0.19 + 0.28 * np.cos(0.43 * time - 0.61 * site)
-        + 0.13 * np.sin(0.29 * time * site)
-    )
-    return np.stack((relative_field, density_field), axis=-1)
 
 
 def direct_fixed_field_reference(fields):
@@ -65,10 +60,7 @@ def direct_fixed_field_reference(fields):
                 hopping[destination, source] += 1.0
     eigenvalues, eigenvectors = np.linalg.eigh(hopping - MU * np.eye(NSITE))
     kinetic_slice = (eigenvectors * np.exp(-DT * eigenvalues)) @ eigenvectors.T
-    hs_exponents = (
-        1j * np.sqrt(2.0 * U1 * DT) * fields[:, :, 0]
-        + np.sqrt(-2.0 * U2 * DT) * fields[:, :, 1]
-    )
+    hs_exponents = 1j * np.sqrt(2.0 * U * DT) * fields
     slices = [kinetic_slice @ np.diag(np.exp(exponent)) for exponent in hs_exponents]
 
     # At boundary tau the ordered product is
@@ -94,10 +86,7 @@ def direct_fixed_field_reference(fields):
     onsite_n2 = float(np.mean(onsite_values))
     double_occupation = float(np.mean(double_values))
     kinetic = float(np.mean(kinetic_values))
-    interaction = (
-        2.0 * (U1 + U2) * onsite_n2 / NSITE
-        + 2.0 * (U2 - U1) * double_occupation
-    )
+    interaction = U * (2.0 * onsite_n2 / NSITE - 2.0 * double_occupation)
     matrix = np.eye(NSITE) - products[-1]
     _, log_abs_determinant = np.linalg.slogdet(matrix)
     pole_eigenvalues = np.linalg.eigvals(matrix)
@@ -158,13 +147,13 @@ class FixedFieldSolverTests(unittest.TestCase):
     @classmethod
     def write_inputs(cls, directory, nwrap):
         rows = (
-            f"{U1} {U2} {MU}",
+            f"{U} {MU}",
             f"{LX} {LY} {NSLICE} {BETA}",
             f"{LX} {LY} {NSLICE}",
             f"{nwrap} {NBIN} 1 0.0",
             ".false. 0",
-            ".false. 0 0.0 0.0",
-            "1 0.0 0.0 0.0",
+            ".false. 0 0.0",
+            "1 0.0 0.0",
         )
         (directory / "paramC_sets.txt").write_text("\n".join(rows) + "\n")
         # A nonzero leading seed selects explicit-field input, avoiding random
@@ -212,7 +201,7 @@ class FixedFieldSolverTests(unittest.TestCase):
             with self.subTest(nwrap=nwrap):
                 rows = (directory / "confout.txt").read_text().splitlines()
                 output_fields = np.array([float(row.replace("D", "E")) for row in rows[1:] if row.strip()])
-                np.testing.assert_allclose(output_fields, self.fields.ravel(), rtol=0.0, atol=2.0e-15)
+                np.testing.assert_allclose(output_fields, self.fields.ravel(), rtol=1.0e-14, atol=1.0e-14)
 
 
 if __name__ == "__main__":

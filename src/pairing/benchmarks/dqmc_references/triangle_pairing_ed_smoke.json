@@ -4,8 +4,7 @@
     "Lx": 2,
     "Ly": 2,
     "t": 1.0,
-    "U1": 1.0,
-    "U2": -0.1,
+    "U": 1.0,
     "mu": -5.0,
     "Delta": 0.2,
     "beta": 1.0
@@ -17,54 +16,117 @@
   },
   "basis_size": 1711,
   "diagonalization_method": "dense_H_eigh",
-  "energy_shift": -0.022322993403295473,
-  "free_energy": -0.1490731990502405,
+  "energy_shift": -0.02107197915538079,
+  "free_energy": -0.13438694245588156,
   "observables": {
     "num_up": {
-      "value": 0.06930378841471423,
+      "value": 0.06125001903246515,
       "normalization": "total"
     },
     "num_do": {
-      "value": 0.06930378841471385,
+      "value": 0.06125001903246425,
       "normalization": "total"
     },
     "total_NE": {
-      "value": 0.1386075768294281,
+      "value": 0.1225000380649294,
       "normalization": "total"
     },
     "total_density": {
-      "value": 0.03465189420735702,
+      "value": 0.03062500951623235,
+      "normalization": "per_site"
+    },
+    "density_total": {
+      "value": 0.03062500951623235,
       "normalization": "per_site"
     },
     "kinetic_total": {
-      "value": -0.27424136147017725,
+      "value": -0.24254557671660856,
       "normalization": "total"
     },
     "doubleOcc": {
-      "value": 0.0021247547970353296,
+      "value": 0.0016053475690197092,
       "normalization": "per_site"
     },
     "local_numsquare": {
-      "value": 0.03519605335417181,
+      "value": 0.030984494248097738,
       "normalization": "per_site"
     },
     "numsquare_up": {
-      "value": 0.0737016400757865,
+      "value": 0.06447157567238006,
       "normalization": "total"
     },
     "numsquare_do": {
-      "value": 0.07370164007578615,
+      "value": 0.06447157567237916,
       "normalization": "total"
     },
     "pair_equal": {
-      "value": -0.058298370527300025,
+      "value": -0.05455229058468528,
+      "normalization": "per_site"
+    },
+    "onsite_n2_up": {
+      "value": 0.06196898849619594,
+      "normalization": "total"
+    },
+    "onsite_n2_do": {
+      "value": 0.06196898849619501,
+      "normalization": "total"
+    },
+    "interaction_energy_total": {
+      "value": 0.11109519644023327,
+      "normalization": "total"
+    },
+    "interaction_energy_density": {
+      "value": 0.02777379911005832,
+      "normalization": "per_site"
+    },
+    "pairing_total": {
+      "value": -0.04364183246774823,
+      "normalization": "total"
+    },
+    "pairing_energy_density": {
+      "value": -0.010910458116937057,
+      "normalization": "per_site"
+    },
+    "chemical_energy_total": {
+      "value": 0.612500190324647,
+      "normalization": "total"
+    },
+    "chemical_energy_density": {
+      "value": 0.15312504758116174,
+      "normalization": "per_site"
+    },
+    "energy_total": {
+      "value": -0.1750922127441235,
+      "normalization": "total"
+    },
+    "energy_density": {
+      "value": -0.04377305318603088,
+      "normalization": "per_site"
+    },
+    "grand_energy_total": {
+      "value": 0.43740797758052347,
+      "normalization": "total"
+    },
+    "grand_energy_density": {
+      "value": 0.10935199439513087,
+      "normalization": "per_site"
+    },
+    "S_PSF_Gamma": {
+      "value": 0.0010809171709980287,
+      "normalization": "per_site_squared"
+    },
+    "same_flavor_pair": {
+      "value": 0.00017974236593269396,
       "normalization": "per_site"
     }
   },
   "cutoff_diagnostics": {
     "max_total_particles_in_basis": 6,
-    "total_cutoff_boundary_weight": 7.05079703361556e-07,
-    "local_nmax_boundary_weight": 0.0010583942243102818
+    "total_cutoff_boundary_weight": 2.6121709372012644e-07,
+    "local_nmax_boundary_weight": 0.0007053555138260133,
+    "dense_eigh_memory_estimate_gib": 0.17449384927749634,
+    "dense_eigh_memory_cap_gib": 12.0,
+    "dense_eigh_memory_model": "4 complex128 dense matrices"
   },
   "bond_list": [
     [

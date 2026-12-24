@@ -29,10 +29,9 @@ two distributed triangular-lattice models; adapt them to the implemented
 model's interface instead of replacing that model with the template.
 
 For the distributed models, use `src/number_conserving/` for zero pairing, or
-`src/pairing/` for onsite pairing. The paper's interaction $U(\hat n_{b,i}-\hat n_{c,i})^2$
-($U \ge 0$) maps to solver inputs `U1 = U, U2 = 0` (the legacy `U2` slot for
-$(\hat n_{b,i}+\hat n_{c,i})^2$ must stay `U2 = 0` for trace-convergent BAFQMC
-per Theorem 1, with $\mu < -3t - |\Delta|$). The pairing solver's operator
+`src/pairing/` for onsite pairing. Both solvers implement the interaction
+$U(\hat n_{b,i}-\hat n_{c,i})^2$ ($U \ge 0$), with $\mu < -3t - |\Delta|$
+guaranteeing trace convergence (Theorem 1). The pairing solver's operator
 phase is documented in its physics guide; account for it when reporting an
 anomalous pair amplitude.
 

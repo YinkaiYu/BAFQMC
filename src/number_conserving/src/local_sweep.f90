@@ -35,16 +35,14 @@ contains
             call Obs_tau%make()
             call Dyn%init()
         endif
-        call LocalU_init(Op_U1)
-        call LocalU_init(Op_U2)
+        call LocalU_init(Op_U)
         return
     end subroutine Local_sweep_init
     
     subroutine Local_sweep_clear(this)
         class(LocalSweep), intent(inout) :: this
         deallocate(Obs_equal)
-        call LocalU_clear(Op_U1)
-        call LocalU_clear(Op_U2)
+        call LocalU_clear(Op_U)
         if (is_tau) then
             deallocate(Obs_tau)
             call Dyn%clear()
@@ -54,8 +52,7 @@ contains
     
     subroutine Local_sweep_reset(toggle)
         logical, intent(in) :: toggle
-        call LocalU_reset(Op_U1)
-        call LocalU_reset(Op_U2)
+        call LocalU_reset(Op_U)
         call Obs_equal%reset()
         if (toggle) call Obs_tau%reset()
         return
@@ -64,16 +61,12 @@ contains
     subroutine Local_sweep_therm(this, iseed)
         class(LocalSweep), intent(inout) :: this
         integer, intent(inout) :: iseed
-        integer :: ii, nt
+        integer :: nt
         call this%reset(.false.)
-        ! Auxiliary-field slot 1 is U1=(n_b-n_c)^2; slot 2 is
-        ! U2=(n_b+n_c)^2.  Their signs select imaginary/real HS factors.
         do nt = 1, Ltrot
-            if (abs(U1) > Zero) call LocalU_prop_therm(Op_U1, iseed, 1, nt)
-            if (abs(U2) > Zero) call LocalU_prop_therm(Op_U2, iseed, 2, nt)
+            if (U > Zero) call LocalU_prop_therm(Op_U, iseed, 1, nt)
         enddo
-        if (abs(U1) > Zero) call Op_U1%Acc_U_therm%ratio()
-        if (abs(U2) > Zero) call Op_U2%Acc_U_therm%ratio()
+        if (U > Zero) call Op_U%Acc_U_therm%ratio()
         return
     end subroutine Local_sweep_therm
     
@@ -85,8 +78,7 @@ contains
         call this%reset(.false.)
         call Wrap_pre(Prop, WrList, 0)
         do nt = 1, Ltrot
-            if (abs(U1) > Zero) call propU_pre(Op_U1, Prop, 1, nt)
-            if (abs(U2) > Zero) call propU_pre(Op_U2, Prop, 2, nt)
+            if (U > Zero) call propU_pre(Op_U, Prop, 1, nt)
             call propT_pre(Prop)
             if (mod(nt, Nwrap) == 0) call Wrap_pre(Prop, WrList, nt)
         enddo
@@ -103,8 +95,7 @@ contains
             call Obs_equal%calc(Prop, nt)
             Nobs = Nobs + 1
             call propT_L(Prop)
-            if (abs(U2) > Zero) call LocalU_prop_L(Op_U2, Prop, iseed, 2, nt)
-            if (abs(U1) > Zero) call LocalU_prop_L(Op_U1, Prop, iseed, 1, nt)
+            if (U > Zero) call LocalU_prop_L(Op_U, Prop, iseed, 1, nt)
         enddo
         call Wrap_L(Prop, WrList, 0, "S")
         return
@@ -123,8 +114,7 @@ contains
         endif
         call Wrap_R(Prop, WrList, 0, "S")
         do nt = 1, Ltrot
-            if (abs(U1) > Zero) call LocalU_prop_R(Op_U1, Prop, iseed, 1, nt)
-            if (abs(U2) > Zero) call LocalU_prop_R(Op_U2, Prop, iseed, 2, nt)
+            if (U > Zero) call LocalU_prop_R(Op_U, Prop, iseed, 1, nt)
             call propT_R(Prop)
             if (mod(nt, Nwrap) == 0) call Wrap_R(Prop, WrList, nt, "S")
             call Obs_equal%calc(Prop, nt)
@@ -155,8 +145,7 @@ contains
         enddo
         call Obs_equal%ave(Nobs)
         if (toggle) call Obs_tau%ave(Nobst)
-        if (abs(U1) > Zero) call Op_U1%Acc_U_local%ratio()
-        if (abs(U2) > Zero) call Op_U2%Acc_U_local%ratio()
+        if (U > Zero) call Op_U%Acc_U_local%ratio()
         return
     end subroutine Local_sweep
     
@@ -164,20 +153,12 @@ contains
         include 'mpif.h'
         logical, intent(in) :: toggle
         real(kind=8) :: collect
-        if (abs(U1) > Zero) then
+        if (U > Zero) then
             collect = 0.d0
-            call MPI_Reduce(Op_U1%Acc_U_local%acc, collect, 1, MPI_Real8, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
+            call MPI_Reduce(Op_U%Acc_U_local%acc, collect, 1, MPI_Real8, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
             if (IRANK == 0) then
-                Op_U1%Acc_U_local%acc = collect / dble(ISIZE * Nbin)
-                write(50,*) 'Accept_U1_shift                                :', Op_U1%Acc_U_local%acc
-            endif
-        endif
-        if (abs(U2) > Zero) then
-            collect = 0.d0
-            call MPI_Reduce(Op_U2%Acc_U_local%acc, collect, 1, MPI_Real8, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
-            if (IRANK == 0) then
-                Op_U2%Acc_U_local%acc = collect / dble(ISIZE * Nbin)
-                write(50,*) 'Accept_U2_shift                                :', Op_U2%Acc_U_local%acc
+                Op_U%Acc_U_local%acc = collect / dble(ISIZE * Nbin)
+                write(50,*) 'Accept_U_shift                                 :', Op_U%Acc_U_local%acc
             endif
         endif
         if (toggle) call Dyn%ctrl_print()
@@ -186,20 +167,12 @@ contains
     subroutine Therm_control_print()
         include 'mpif.h'
         real(kind=8) :: collect
-        if (abs(U1) > Zero) then
+        if (U > Zero) then
             collect = 0.d0
-            call MPI_Reduce(Op_U1%Acc_U_therm%acc, collect, 1, MPI_Real8, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
+            call MPI_Reduce(Op_U%Acc_U_therm%acc, collect, 1, MPI_Real8, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
             if (IRANK == 0) then
-                Op_U1%Acc_U_therm%acc = collect / dble(ISIZE * Nwarm)
-                write(50,*) "Thermalize U1 Accept Ratio                     :", Op_U1%Acc_U_therm%acc
-            endif
-        endif
-        if (abs(U2) > Zero) then
-            collect = 0.d0
-            call MPI_Reduce(Op_U2%Acc_U_therm%acc, collect, 1, MPI_Real8, MPI_SUM, 0, MPI_COMM_WORLD, IERR)
-            if (IRANK == 0) then
-                Op_U2%Acc_U_therm%acc = collect / dble(ISIZE * Nwarm)
-                write(50,*) "Thermalize U2 Accept Ratio                     :", Op_U2%Acc_U_therm%acc
+                Op_U%Acc_U_therm%acc = collect / dble(ISIZE * Nwarm)
+                write(50,*) "Thermalize U Accept Ratio                      :", Op_U%Acc_U_therm%acc
             endif
         endif
         return

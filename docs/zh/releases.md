@@ -33,7 +33,7 @@ ED 占据截断与上一版本进行比较。运行[开发指南](./development.
 除非对模型、输入设置或参考计算进行了明确的文档化更新，
 否则应保持已发布的 benchmark 输入和处理后数据完整不变。
 
-默认的 `python3 reproduce.py` 命令计算当前论文图 2 的 15 个生产参数点（`--scope main`），
+默认的 `python3 reproduce.py` 命令计算论文图 2 的全部 15 个生产参数点，
 预算约 **11–20 小时、16 GiB 内存和 8 GiB 可用磁盘**（参考桌面）；
 详见[实测资源指南](./benchmarks-paper-resources.md)。
 若版本修改了生产物理内容或 benchmark 输入，需重新运行受影响的生产扫描，
@@ -44,7 +44,7 @@ ED 占据截断与上一版本进行比较。运行[开发指南](./development.
 提交所有变更后检查 `git status --short`。使用新版本号标记经过验证的确切提交，例如：
 
 ```bash
-release_tag=v0.1.3
+release_tag=v0.2.1
 git tag -a "$release_tag" -m "BAFQMC ${release_tag}"
 git push origin main
 git push origin "$release_tag"

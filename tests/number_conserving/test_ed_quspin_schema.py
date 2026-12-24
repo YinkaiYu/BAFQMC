@@ -59,7 +59,7 @@ class EDQuSpinSchemaTests(unittest.TestCase):
         policy = {"tail_tolerance": 0.05}
 
         status = self.ed.classify_status(
-            {"U2": 0.0}, relative_tail, policy, completed_shells=1
+            {"U": 1.0}, relative_tail, policy, completed_shells=1
         )
 
         self.assertEqual(status, "converged")
@@ -69,53 +69,23 @@ class EDQuSpinSchemaTests(unittest.TestCase):
         policy = {"tail_tolerance": 0.05, "min_completed_shells": 2}
 
         status = self.ed.classify_status(
-            {"U2": 0.0}, relative_tail, policy, completed_shells=0
+            {"U": 1.0}, relative_tail, policy, completed_shells=0
         )
 
         self.assertEqual(status, "incomplete")
-
-    def test_classify_status_accepts_negative_u2_low_density_cutoff(self) -> None:
-        relative_tail = {name: 1.0 for name in self.ed.ED_OBSERVABLES}
-        policy = {
-            "tail_tolerance": 0.05,
-            "max_density_total": 0.2,
-            "min_completed_shells": 3,
-        }
-        observables = self.ed.empty_weighted_observables()
-        observables["density_total"] = 0.1
-
-        status = self.ed.classify_status(
-            {"U2": -0.1},
-            relative_tail,
-            policy,
-            completed_shells=3,
-            observables=observables,
-        )
-
-        self.assertEqual(status, "low_density_cutoff_accepted")
-        self.assertNotEqual(status, "converged")
 
     def test_classify_status_incomplete_when_policy_not_met(self) -> None:
         relative_tail = {name: 0.10 for name in self.ed.ED_OBSERVABLES}
         policy = {
             "tail_tolerance": 0.05,
-            "max_density_total": 0.2,
             "min_completed_shells": 3,
         }
 
-        positive_status = self.ed.classify_status(
-            {"U2": 0.0}, relative_tail, policy, completed_shells=4
-        )
-        negative_status = self.ed.classify_status(
-            {"U2": -0.1},
-            relative_tail,
-            policy,
-            completed_shells=2,
-            observables={"density_total": 0.1},
+        status = self.ed.classify_status(
+            {"U": 1.0}, relative_tail, policy, completed_shells=4
         )
 
-        self.assertEqual(positive_status, "incomplete")
-        self.assertEqual(negative_status, "incomplete")
+        self.assertEqual(status, "incomplete")
 
     def test_dry_run_payload_is_explicitly_untrusted(self) -> None:
         payload = self.ed.dry_run_payload(
@@ -124,8 +94,7 @@ class EDQuSpinSchemaTests(unittest.TestCase):
                 "Ly": 3,
                 "beta": 1.0,
                 "mu": -5.0,
-                "U1": 0.0,
-                "U2": 1.0,
+                "U": 1.0,
                 "max_total_particles": 2,
             },
             {"tail_tolerance": 0.05},
@@ -145,9 +114,7 @@ class EDQuSpinSchemaTests(unittest.TestCase):
                 "1.0",
                 "--mu",
                 "-5.0",
-                "--U1",
-                "0.0",
-                "--U2",
+                "--U",
                 "1.0",
                 "--max-total-particles",
                 "4",
@@ -172,8 +139,7 @@ class EDQuSpinSchemaTests(unittest.TestCase):
                             "Ly": 3,
                             "beta": 1.0,
                             "mu": -5.0,
-                            "U1": 0.0,
-                            "U2": 1.0,
+                            "U": 1.0,
                         },
                         "convergence_policy": {
                             "tail_tolerance": 1.0e-3,
@@ -217,7 +183,7 @@ class EDQuSpinSchemaTests(unittest.TestCase):
         policy = {"tail_tolerance": 0.05}
 
         payload = self.ed.result_payload(
-            parameters={"Lx": 3, "Ly": 3, "U1": 0.0},
+            parameters={"Lx": 3, "Ly": 3, "U": 0.0},
             observables=observables,
             last_shell_contribution=last_shell,
             relative_last_shell=relative_tail,
@@ -267,8 +233,7 @@ class EDQuSpinSchemaTests(unittest.TestCase):
                         "Ly": 3,
                         "beta": 1.0,
                         "mu": -5.0,
-                        "U1": 0.0,
-                        "U2": 1.0,
+                        "U": 1.0,
                         "max_total_particles": 5,
                     },
                     policy={
@@ -308,9 +273,7 @@ class EDQuSpinSchemaTests(unittest.TestCase):
                 "0.5",
                 "--mu",
                 "-5",
-                "--U1",
-                "0",
-                "--U2",
+                "--U",
                 "1",
                 "--max-total-particles",
                 "1",

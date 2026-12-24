@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the paper's U and Delta benchmarks (and optional historical provenance)."""
+"""Reproduce the paper's Fig. 2 interaction (U) and pairing (Delta) benchmarks."""
 from __future__ import annotations
 import argparse
 import json
@@ -18,8 +18,7 @@ MODELS = ("number_conserving", "pairing")
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("archived", "plot", "check", "raw", "full", "dqmc", "ed", "analyze", "smoke"), default="full", help="full (default): rerun BAFQMC and ED; plot: draw the stored processed data; smoke: small installation check")
-    parser.add_argument("--model", choices=("both", *MODELS), default="both")
-    parser.add_argument("--scope", choices=("main", "historical", "all"), default="main", help="main (default): 15 current manuscript Fig. 2 points (U and Delta scans); historical: 7 archived arXiv v1 U2<0 points (excluded from current manuscript); all: both sets; intersects --model")
+    parser.add_argument("--model", choices=("both", *MODELS), default="both", help="both (default): all 15 Fig. 2 points; number_conserving: 8 U-scan points (a-d); pairing: 7 Delta-scan points (e-h)")
     parser.add_argument("--output", type=Path, help="results directory; default: benchmarks/paper/output/full-TIMESTAMP for production")
     parser.add_argument("--python-ed", default=sys.executable, help="Python interpreter containing QuSpin for fresh ED")
     parser.add_argument("--threads", type=int, default=1, help="threads per numerical-library process (default 1); cases run sequentially, one MPI rank")
@@ -31,8 +30,6 @@ def main():
         parser.error("--threads must be positive")
     if args.resume and args.output is None:
         parser.error("--resume requires --output pointing to the existing run")
-    if args.mode == "smoke" and args.scope != "main":
-        parser.error("--scope selects paper benchmarks; use --model to select a smoke pipeline")
     default = ROOT / "benchmarks/paper/output"
     if args.mode == "full":
         default = default / time.strftime("full-%Y%m%d-%H%M%S")
@@ -43,10 +40,10 @@ def main():
     models = MODELS if args.model == "both" else (args.model,)
     from benchmarks.paper.manuscript import select_index, selection_summary
     # Planning uses only the standard library, so it also works before installation.
-    index = select_index(json.loads((DATA / "index.json").read_text()), models=models, scope=args.scope)
+    index = select_index(json.loads((DATA / "index.json").read_text()), models=models)
     models = tuple(m for m in models if any(c["model"] == m for c in index["cases"]))
     if args.mode != "smoke":
-        print(f"Scope: {args.scope}; {len(index['cases'])} paper points.\n{selection_summary(index['cases'])}", flush=True)
+        print(f"Selected {len(index['cases'])} paper benchmark points.\n{selection_summary(index['cases'])}", flush=True)
     if args.mode in {"full", "dqmc", "ed"} or args.plan:
         resources = json.loads((ROOT / "benchmarks/paper/resources.json").read_text())
         print(f"Mode: {args.mode}; models: {', '.join(models)}; {args.threads} thread(s), one MPI rank; cases run sequentially.")
@@ -60,7 +57,7 @@ def main():
     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
         os.environ[name] = str(args.threads)
     from benchmarks.paper.analysis import load_index, processed_cases, recompute, save_tables, plot
-    index = select_index(load_index(DATA), models=models, scope=args.scope)
+    index = select_index(load_index(DATA), models=models)
     if args.mode == "smoke":
         from benchmarks.paper.smoke import smoke
         smoke(output, models, args.python_ed)
@@ -84,7 +81,7 @@ def main():
         plot(cases, output / "figures")
     import numpy
     import matplotlib
-    provenance = {"mode": args.mode, "scope": args.scope, "models": models, "python": sys.version, "numpy": numpy.__version__, "matplotlib": matplotlib.__version__, "platform": platform.platform(), "cases": len(cases), "case_ids": [f"{c['model']}/{c['id']}" for c in cases]}
+    provenance = {"mode": args.mode, "models": models, "python": sys.version, "numpy": numpy.__version__, "matplotlib": matplotlib.__version__, "platform": platform.platform(), "cases": len(cases), "case_ids": [f"{c['model']}/{c['id']}" for c in cases]}
     (output / "environment.json").write_text(json.dumps(provenance, indent=2) + "\n")
     if args.mode == "check":
         print(f"Checked records, means, SEM, and ED references for {len(cases)} benchmark points. Results: {output}")

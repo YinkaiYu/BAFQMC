@@ -67,10 +67,7 @@ $`\Theta=e^{-\mathrm{i}\theta}\sigma_x\mathcal{K}`$（$`\Theta^2=+I`$）
 三个方向，包含反向跃迁与周期镜像。Benchmark 使用 $`3\times3`$ 晶格，
 测量 $`\rho`$、$`-E`$、$`S_{\mathrm{SF}}(K)`$ 和 $`S_{\mathrm{DW}}(K)`$。
 
-在求解器输入文件（`paramC_sets.txt`）中，$`U`$ 对应 `U1 = U` 且 `U2 = 0`
-（第二个输入槽 `U2` 仅出于向后兼容与历史 arXiv v1 溯源目的保留）。输入的配对强度就是论文中的实数
-$`\Delta`$；代码采用等价的算符相位 $`c_{\mathrm{code}}=-c_{\mathrm{paper}}`$。
-[模型、晶格与参数指南](docs/algorithm.md)说明统计系综、HS 解耦和参考计算。
+[模型、晶格与参数指南](docs/algorithm.md)说明了统计系综、Hubbard–Stratonovich 解耦和参考计算。
 
 **想研究其他模型？** [模型扩展指南](docs/model-development.md)和专用 Agent 技能
 覆盖晶格、跃迁、相互作用与配对项的扩展，以及配套 ED 和物理测试。

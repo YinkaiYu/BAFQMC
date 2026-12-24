@@ -42,9 +42,10 @@ the paired solver also measures the anomalous amplitude. These tests resolve
 the bosonic identity term and anomalous contractions in the density structure
 factor. No stored benchmark measurements or ED occupation cutoff enter this comparison.
 
-The fixed-field check turns on both interaction channels (`U1=0.1`, `U2=-0.7`)
-and reads explicit nonuniform fields on six imaginary-time slices. Independent
-dense propagation gives the determinant weight and Wick-contracted observables.
+The fixed-field check exercises the interacting HS channel (`U = 0.7`) on an
+explicit fixed nonuniform auxiliary-field configuration across six
+imaginary-time slices. Independent dense
+propagation gives the determinant weight and Wick-contracted observables.
 Zero proposal displacement holds the field fixed while the executable traverses
 both time directions, at `Nwrap=1,2,6`. It also checks that the final fields equal
 the prescribed configuration. Three fresh calculations take about 2 seconds.
@@ -81,8 +82,9 @@ make -C src/number_conserving benchmark-dqmc
 make -C src/pairing benchmark-dqmc
 ```
 
-The number-conserving campaign includes four interacting 100000-bin cases and
-takes approximately 10–15 minutes on the reference workstation. The paired
+The number-conserving campaign includes a free analytic case and two
+interacting 100000-bin cases, taking approximately 5–8 minutes on the reference
+workstation. The paired
 campaign exercises finite pairing and the zero-pairing limit. Choose further
 cases to cover a changed interaction, geometry, or low-temperature regime.
 

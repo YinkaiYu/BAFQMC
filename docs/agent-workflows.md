@@ -78,19 +78,19 @@ When the user has asked for the full reproduction, carry out the calculation:
 python3 reproduce.py --output benchmarks/paper/output/paper-run
 ```
 
-The default (`--scope main`) includes all 15 current manuscript Fig. 2
-production points, freshly generated references, statistical processing, and
-`benchmark_combined.pdf`. Preserve the sampling and ED settings listed by the
-selected manifest. If execution is interrupted, continue with:
+The default runs all 15 Fig. 2 production points, freshly generated references,
+statistical processing, and `benchmark_combined.pdf`. Preserve the sampling and
+ED settings listed by the selected manifest. If execution is interrupted,
+continue with:
 
 ```bash
 python3 reproduce.py --output benchmarks/paper/output/paper-run --resume
 ```
 
-Use the same scope, model selection, interpreter, and numerical-library
-thread setting. Completed stages are verified before reuse; partial stages
-restart from the initial inputs. Inspect `progress.json`, `observables.csv`,
-and `figures/benchmark_combined.pdf` before reporting completion.
+Use the same model selection, interpreter, and numerical-library thread
+setting. Completed stages are verified before reuse; partial stages restart
+from the initial inputs. Inspect `progress.json`, `observables.csv`, and
+`figures/benchmark_combined.pdf` before reporting completion.
 
 ## Prepare a number-conserving research point
 
@@ -127,7 +127,7 @@ PY
 This is an eight-bin installation-scale starting point. To change the
 physics, edit `paramC_sets.txt`, the `parameters` object in `params.json`, and
 the case's `parameters` in the manifest consistently. The first numeric row
-is `U1 U2 mu`; the second is `Lx Ly Ltrot beta`. The fourth row includes
+is `U mu`; the second is `Lx Ly Ltrot beta`. The fourth row includes
 `Nwrap Nbin Nsweep shiftLoc`; `dtau=beta/Ltrot`. Copy appropriate production
 warmup settings when moving beyond the installation example. ED's particle
 shells and convergence policy are in `params.json`. Choose a block size that
@@ -161,8 +161,7 @@ mkdir -p runs/custom-pairing
 cp src/pairing/benchmarks/campaigns/triangle_pairing_pipeline_smoke.json runs/custom-pairing/manifest.json
 ```
 
-Edit `parameters` for `Lx`, `Ly`, `U1` (set to $`U\ge0`$), `U2` (keep `0` for
-convergent BAFQMC), `mu`, and `beta`; edit `deltas` for the scan. The current
+Edit `parameters` for `Lx`, `Ly`, `U` ($`U\ge0`$), `mu`, and `beta`; edit `deltas` for the scan. The current
 hopping remains `t=1`. `dqmc_defaults` contains
 `dtau`, measurement bins, warmup, proposal widths, and blocking; `ed_defaults`
 contains `nmax` and `ncut`. Set `analysis_defaults.block_size` consistently

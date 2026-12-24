@@ -23,13 +23,13 @@ The executable reads fixed filenames from the current working directory:
 `paramC_sets.txt` currently reads these rows:
 
 ```text
-U1 U2 mu RDelta
+U mu RDelta
 Nlx Nly Ltrot Beta
 NlxTherm NlyTherm LtrotTherm
 Nwrap Nbin Nsweep shiftLoc
 is_tau Nthermal
-is_warm Nwarm shiftWarm1 shiftWarm2
-iniType iniAmpl iniBias1 iniBias2
+is_warm Nwarm shiftWarm
+iniType iniAmpl iniBias
 ```
 
 Run from a dedicated directory. The program writes scalar observables, correlation files, `info.txt`, and `confout.txt` into that same directory.

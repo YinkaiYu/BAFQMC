@@ -54,8 +54,7 @@ def default_manifest(
     *,
     Lx: int = 3,
     Ly: int = 3,
-    U1: float = 1.0,
-    U2: float = 0.0,
+    U: float = 1.0,
     beta: float = 4.0,
     mu: float = -3.5,
     deltas: Sequence[float] | None = None,
@@ -75,8 +74,7 @@ def default_manifest(
         "parameters": {
             "Lx": int(Lx),
             "Ly": int(Ly),
-            "U1": float(U1),
-            "U2": float(U2),
+            "U": float(U),
             "beta": float(beta),
             "mu": float(mu),
             "t": 1.0,
@@ -106,12 +104,10 @@ def default_manifest(
             "Nthermal": 0,
             "is_warm": True,
             "Nwarm": 500,
-            "shiftWarm1": 1.0,
-            "shiftWarm2": 1.0,
+            "shiftWarm": 1.0,
             "iniType": 2,
             "iniAmpl": 0.1,
-            "iniBias1": 0.0,
-            "iniBias2": 0.0,
+            "iniBias": 0.0,
             "block_size": int(block_size),
             "seeds": [13579113],
         },
@@ -230,8 +226,7 @@ def write_ed_case(
         "Lx": int(params["Lx"]),
         "Ly": int(params["Ly"]),
         "t": float(params.get("t", 1.0)),
-        "U1": float(_param(params, "U1")),
-        "U2": float(_param(params, "U2")),
+        "U": float(_param(params, "U")),
         "mu": float(_param(params, "mu", "Mu")),
         "Delta": float(_param(params, "Delta", "delta", "RDelta")),
         "beta": float(_param(params, "beta", "Beta")),
@@ -481,8 +476,7 @@ def main(argv: list[str] | None = None) -> int:
 def _add_manifest_override_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--Lx", type=int, default=3)
     parser.add_argument("--Ly", type=int, default=3)
-    parser.add_argument("--U1", type=float, default=1.0)
-    parser.add_argument("--U2", type=float, default=0.0)
+    parser.add_argument("--U", type=float, default=1.0)
     parser.add_argument("--beta", type=float, default=4.0)
     parser.add_argument("--mu", type=float, default=-3.5)
     parser.add_argument("--deltas", default=",".join(str(value) for value in DEFAULT_DELTAS))
@@ -497,8 +491,7 @@ def _manifest_from_args(args: argparse.Namespace) -> dict[str, Any]:
     return default_manifest(
         Lx=args.Lx,
         Ly=args.Ly,
-        U1=args.U1,
-        U2=args.U2,
+        U=args.U,
         beta=args.beta,
         mu=args.mu,
         deltas=_parse_float_list(args.deltas),
@@ -565,7 +558,7 @@ def _paramc_text(params: Mapping[str, Any], defaults: Mapping[str, Any]) -> str:
         raise ValueError("Ltrot must be positive")
     rows = [
         [
-            float(_param(params, "U1")), float(_param(params, "U2")),
+            float(_param(params, "U")),
             float(_param(params, "mu", "Mu")),
             float(_param(params, "Delta", "delta", "RDelta")),
         ],
@@ -585,14 +578,12 @@ def _paramc_text(params: Mapping[str, Any], defaults: Mapping[str, Any]) -> str:
         [
             _fortran_bool(bool(defaults.get("is_warm", True))),
             int(defaults.get("Nwarm", 500)),
-            float(defaults.get("shiftWarm1", 1.0)),
-            float(defaults.get("shiftWarm2", 1.0)),
+            float(defaults.get("shiftWarm", 1.0)),
         ],
         [
             int(defaults.get("iniType", 2)),
             float(defaults.get("iniAmpl", 0.1)),
-            float(defaults.get("iniBias1", 0.0)),
-            float(defaults.get("iniBias2", 0.0)),
+            float(defaults.get("iniBias", 0.0)),
         ],
     ]
     if len(rows) != PARAMC_DATA_ROWS:
@@ -601,13 +592,13 @@ def _paramc_text(params: Mapping[str, Any], defaults: Mapping[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "U1          U2          mu          RDelta",
+            "U           mu          RDelta",
             "Nlx         Nly         Ltrot       Beta",
             "NlxTherm    NlyTherm    LtrotTherm",
             "Nwrap       Nbin        Nsweep      shiftLoc",
             "is_tau      Nthermal",
-            "is_warm     Nwarm       shiftWarm1  shiftWarm2",
-            "iniType     iniAmpl     iniBias1    iniBias2",
+            "is_warm     Nwarm       shiftWarm",
+            "iniType     iniAmpl     iniBias",
         ]
     )
     return "\n".join(lines) + "\n"

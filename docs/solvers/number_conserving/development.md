@@ -29,7 +29,7 @@ make benchmark-ed
 make clean
 ```
 
-`make build` compiles the active object list in `Makefile`. `globalK.f90` and `global_update.f90` are kept in `src/` but are not part of the active executable.
+`make build` compiles the active object list in `Makefile`.
 
 ## Run Directory Contract
 
@@ -90,9 +90,9 @@ For changes that substantively alter the DQMC algorithm, run the live benchmark:
 make benchmark
 ```
 
-`make benchmark` is an alias for `make benchmark-dqmc`. It uses fresh temporary run directories, so generated output from older runs cannot contaminate the comparison. The default suite is listed in `benchmarks/dqmc_suite.json` and includes one free analytic case plus all four ED reference cases preserved in `benchmarks/dqmc_references/`.
+`make benchmark` is an alias for `make benchmark-dqmc`. It uses fresh temporary run directories, so generated output from older runs cannot contaminate the comparison. The default suite is listed in `benchmarks/dqmc_suite.json` and includes one free analytic case plus the two interacting ED reference cases in `benchmarks/dqmc_references/`.
 
-All live suite cases use `dtau = beta / Ltrot = 0.01`. Interacting live cases use `Nbin = 100000` and are compared to ED with block-estimated standard errors of the Monte Carlo mean. On the validation workstation under Linux/WSL with `MPI_NP=1`, the full suite was observed at `real 604.50` seconds, about 10 minutes 5 seconds; budget at least 15 minutes and do not shorten `Ltrot` or `Nbin` unless the benchmark definition is being deliberately changed.
+All live suite cases use `dtau = beta / Ltrot = 0.01`. Interacting live cases use `Nbin = 100000` and are compared to ED with block-estimated standard errors of the Monte Carlo mean. Budget approximately 5–8 minutes on a single rank, and do not shorten `Ltrot` or `Nbin` unless the benchmark definition is being deliberately changed.
 
 ## Generated Files
 

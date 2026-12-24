@@ -143,7 +143,7 @@ def analyze(manifest: dict[str, Any], cases: list[dict[str, Any]], output: Path)
         ed_path = output / "ed_results" / f"{name}.json"
         ed_payload = json.loads(ed_path.read_text(encoding="utf-8"))
         expected_params = json.loads((run / "params.json").read_text(encoding="utf-8"))
-        for key in ("Lx", "Ly", "t", "U1", "U2", "mu", "Delta", "beta"):
+        for key in ("Lx", "Ly", "t", "U", "mu", "Delta", "beta"):
             if ed_payload["parameters"][key] != expected_params[key]:
                 raise ValueError(f"{name}: ED parameter {key} differs from the manifest")
         for key in ("nmax", "ncut"):

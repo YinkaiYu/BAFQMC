@@ -162,7 +162,7 @@ def _plot_observable_axis(
     return True
 
 def _x_label_for_records(records: list[dict[str, Any]]) -> str:
-    return "$U_2$" if any(record.get("vary") == "U2" for record in records) else "$U_1$"
+    return "$U$"
 
 def _should_log_y(values: list[float], observable: str) -> bool:
     if observable in {"energy_density", "IPR"} or observable.endswith("_over_density"):

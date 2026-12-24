@@ -7,7 +7,7 @@ module DQMC_Model_mod
     public
     type(pairingTriangularLattice), allocatable    :: Latt
     type(OperatorKinetic), allocatable  :: Op_T
-    type(OperatorHubbard)               :: Op_U1,   Op_U2
+    type(OperatorHubbard)               :: Op_U
     type(AuxConf), allocatable          :: Conf
     
 contains
@@ -32,8 +32,7 @@ contains
         write(50,*) 'lowest  energy level of single particle Ham     :', Op_T%energy_min
         write(50,*) 'bandwidth            of single particle Ham     :', Op_T%bandwidth
 ! set H-S exponential
-        call Op_U1%set(U1, CHANNEL_RELATIVE)
-        call Op_U2%set(U2, CHANNEL_TOTAL)
+        call Op_U%set(U)
         return
     end subroutine Model_init
     

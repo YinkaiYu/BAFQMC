@@ -20,9 +20,9 @@ RAW_OBSERVABLES = {
 def load_index(data_dir):
     from .manuscript import select_index
     index = json.loads((data_dir / "index.json").read_text())
-    if index["schema_version"] != 1 or len(index["cases"]) != 22:
-        raise ValueError("expected the version-1 paper data package")
-    return select_index(index, scope="all")
+    if index["schema_version"] != 1 or len(index["cases"]) != 15:
+        raise ValueError("expected the version-1, 15-point paper data package")
+    return select_index(index)
 
 
 def processed_cases(index, data_dir, *, models=("number_conserving", "pairing")):
@@ -68,7 +68,7 @@ def reference_values(case, path):
         from src.number_conserving.benchmarks.campaign_analysis import free_boson_reference_observables
         return free_boson_reference_observables(case["parameters"])
     result = json.loads(path.read_text())
-    for key in ("Lx", "Ly", "U1", "U2", "mu", "beta", "t", "Delta"):
+    for key in ("Lx", "Ly", "U", "mu", "beta", "t", "Delta"):
         if key in case["parameters"]:
             if result.get("parameters", {}).get(key) != case["parameters"][key]:
                 raise ValueError(f"ED parameter mismatch: {case['id']}/{key}")

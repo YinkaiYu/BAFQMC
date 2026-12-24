@@ -78,12 +78,11 @@ def classify_status(
     completed_shells: int = 0,
     observables: dict[str, float] | None = None,
 ) -> str:
-    """Classify ED convergence/cutoff status with explicit U2<0 semantics."""
+    """Classify ED convergence status from particle-shell tail bounds."""
 
     if bool(parameters.get("dry_run", False)):
         return "dry_run"
 
-    u2 = float(parameters.get("U2", 0.0))
     tolerance = float(policy.get("tail_tolerance", 0.0))
     max_relative_tail = max(
         (float(relative_last_shell.get(name, math.inf)) for name in ED_OBSERVABLES),
@@ -92,22 +91,10 @@ def classify_status(
     min_completed_shells = int(policy.get("min_completed_shells", 0))
 
     if (
-        u2 >= 0.0
-        and completed_shells >= min_completed_shells
+        completed_shells >= min_completed_shells
         and max_relative_tail <= tolerance
     ):
         return "converged"
-
-    if u2 < 0.0:
-        density_total = math.inf
-        if observables is not None:
-            density_total = float(observables.get("density_total", math.inf))
-        max_density_total = float(policy.get("max_density_total", -math.inf))
-        if (
-            density_total <= max_density_total
-            and completed_shells >= min_completed_shells
-        ):
-            return "low_density_cutoff_accepted"
 
     return "incomplete"
 
@@ -299,8 +286,7 @@ def _run_ed_reference_runtime(
     ly = int(parameters["Ly"])
     lq = lx * ly
     t = float(parameters.get("t", 1.0))
-    u1 = float(parameters["U1"])
-    u2 = float(parameters["U2"])
+    u = float(parameters["U"])
     beta = float(parameters["beta"])
     mu = float(parameters["mu"])
     max_total_particles = int(parameters["max_total_particles"])
@@ -323,8 +309,7 @@ def _run_ed_reference_runtime(
                     lx=lx,
                     ly=ly,
                     t=t,
-                    u1=u1,
-                    u2=u2,
+                    u=u,
                     beta=beta,
                     mu=mu,
                     ne_b=ne_b,
@@ -374,7 +359,7 @@ def _should_stop_after_shell(
     min_completed_shells = int(policy.get("min_completed_shells", 0))
     if int(completed_shells) < min_completed_shells:
         return False
-    return status in {"converged", "low_density_cutoff_accepted"}
+    return status == "converged"
 
 
 def _grand_shell_pair(
@@ -383,8 +368,7 @@ def _grand_shell_pair(
     lx: int,
     ly: int,
     t: float,
-    u1: float,
-    u2: float,
+    u: float,
     beta: float,
     mu: float,
     ne_b: int,
@@ -400,8 +384,7 @@ def _grand_shell_pair(
                 lx=lx,
                 ly=ly,
                 t=t,
-                u1=u1,
-                u2=u2,
+                u=u,
                 beta=beta,
                 mu=mu,
                 ne_b=ne_b,
@@ -433,8 +416,7 @@ def _grand_momentum_block(
     lx: int,
     ly: int,
     t: float,
-    u1: float,
-    u2: float,
+    u: float,
     beta: float,
     mu: float,
     ne_b: int,
@@ -450,7 +432,7 @@ def _grand_momentum_block(
         return empty_weighted_observables(), 0.0
 
     hamiltonian = runtime["hamiltonian"]
-    static = _hamiltonian_static(lx, ly, t, u1, u2)
+    static = _hamiltonian_static(lx, ly, t, u)
     H = hamiltonian(
         static,
         [],
@@ -494,10 +476,10 @@ def _grand_momentum_block(
         diagonal = op.matrix_ele(V, V, diagonal=True)
         weighted[name] = _real_scalar(np.sum(weights * diagonal))
 
-    # Paper convention: U1*(n_b-n_c)^2 + U2*(n_b+n_c)^2.
-    weighted["interaction_energy_density"] = (
-        (u1 + u2) * (weighted["onsite_n2_up"] + weighted["onsite_n2_do"]) / lq
-        + 2.0 * (u2 - u1) * weighted["doubleOcc"]
+    # Interaction term U * (n_b - n_c)^2 = U * (n_b^2 + n_c^2 - 2 n_b n_c).
+    weighted["interaction_energy_density"] = u * (
+        (weighted["onsite_n2_up"] + weighted["onsite_n2_do"]) / lq
+        - 2.0 * weighted["doubleOcc"]
     )
     weighted["energy_density"] = (
         weighted["total_kinetic"] / lq + weighted["interaction_energy_density"]
@@ -626,15 +608,13 @@ def _translation_permutations(np: Any, lx: int, ly: int) -> tuple[Any, Any]:
 
 
 def _hamiltonian_static(
-    lx: int, ly: int, t: float, u1: float, u2: float
+    lx: int, ly: int, t: float, u: float
 ) -> list[list[Any]]:
     lq = lx * ly
-    # The cross-flavor coefficient is 2*(U2-U1) after expanding the two
-    # paper-convention density squares.
     return [
         ["+-", _hopping_two_species(lx, ly, t)],
-        ["nn", [[2.0 * (u2 - u1), i, i + lq] for i in range(lq)]],
-        ["nn", [[u1 + u2, i, i] for i in range(2 * lq)]],
+        ["nn", [[-2.0 * u, i, i + lq] for i in range(lq)]],
+        ["nn", [[u, i, i] for i in range(2 * lq)]],
     ]
 
 
@@ -773,8 +753,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--Ly", type=int)
     parser.add_argument("--beta", type=float)
     parser.add_argument("--mu", type=float)
-    parser.add_argument("--U1", type=float)
-    parser.add_argument("--U2", type=float)
+    parser.add_argument("--U", type=float)
     parser.add_argument("--t", type=float, default=None)
     parser.add_argument("--max-total-particles", type=int, dest="max_total_particles")
     parser.add_argument("--output", type=Path, default=Path("results.json"))
@@ -824,7 +803,7 @@ def _load_inputs(args: argparse.Namespace) -> tuple[dict[str, Any], dict[str, An
     if "max_total_particles" in policy and "max_total_particles" not in parameters:
         parameters["max_total_particles"] = policy.pop("max_total_particles")
 
-    for name in ("Lx", "Ly", "beta", "mu", "U1", "U2", "t", "max_total_particles"):
+    for name in ("Lx", "Ly", "beta", "mu", "U", "t", "max_total_particles"):
         value = getattr(args, name)
         if value is not None:
             parameters[name] = value
@@ -851,7 +830,7 @@ def _load_inputs(args: argparse.Namespace) -> tuple[dict[str, Any], dict[str, An
 def _validate_parameters(parameters: dict[str, Any]) -> None:
     missing = [
         name
-        for name in ("Lx", "Ly", "beta", "mu", "U1", "U2", "max_total_particles")
+        for name in ("Lx", "Ly", "beta", "mu", "U", "max_total_particles")
         if name not in parameters
     ]
     if missing:
@@ -861,6 +840,8 @@ def _validate_parameters(parameters: dict[str, Any]) -> None:
     ly = int(parameters["Ly"])
     if (lx, ly) != (3, 3):
         raise ValueError("EDtriangle_quspin_3x3.py only supports Lx=Ly=3")
+    if float(parameters["U"]) < 0.0:
+        raise ValueError("U must be non-negative")
     if float(parameters["beta"]) <= 0.0:
         raise ValueError("beta must be positive")
     if int(parameters["max_total_particles"]) < 0:

@@ -70,11 +70,7 @@ terms. For example, $`n^2=n(n-1)+n`$, so replacing one by the other also changes
 the chemical-potential contribution. Keep physical energy and grand-canonical
 energy separately defined throughout the implementation. For the paper's
 benchmark model, use $`b,c`$ for the two flavors and write
-$`H_{\mathrm{int}}=U\sum_i(\hat n_{b,i}-\hat n_{c,i})^2`$ with $`U\geq0`$
-(entered in solver inputs as `U1 = U`, `U2 = 0`; the executables retain a
-legacy `U2` slot for $`(\hat n_{b,i}+\hat n_{c,i})^2`$ solely for backward
-compatibility and fixed-field testing, and by Theorem 1 $`U_2<0`$ violates
-trace convergence).
+$`H_{\mathrm{int}}=U\sum_i(\hat n_{b,i}-\hat n_{c,i})^2`$ with $`U\geq0`$.
 
 ## Derive the decoupling and its sign protection
 
@@ -121,7 +117,7 @@ together with TRS invariance. Symmetry of the original interaction alone does
 not check these configuration-level conditions.
 
 The simplest existing construction gives an explicit example. For equal real
-hopping of the two flavors and $`U\geq0`$ (`U1 = U, U2 = 0`), the imaginary HS
+hopping of the two flavors and $`U\geq0`$, the imaginary HS
 coupling gives opposite imaginary onsite potentials to the two flavors,
 preserving the antiunitary TRS $`\Theta = \sigma_x \mathcal{K}`$
 ($`\Theta^2 = +I`$) and producing conjugate single-flavor propagators
@@ -178,8 +174,9 @@ for the quadratic form above is
 ```
 
 Real Bogoliubov frequencies alone do not establish positivity of that energy
-matrix. For the current $`U_2=0`$ construction with uniform onsite pairing and
-real hopping, the corresponding sufficient bound is
+matrix. For the current onsite interaction $`U(\hat n_b-\hat n_c)^2`$
+($`U\geq0`$) with uniform onsite pairing and real hopping, the corresponding
+sufficient bound is
 
 ```math
 \mu<\varepsilon_{\min}-|\Delta|,
@@ -201,10 +198,9 @@ Hermitian eigensolver on that commutator matrix changes the propagator.
 
 The paired representation also has a scalar normal-ordering contribution
 whenever a slice generator carries a nonzero trace in the bosonic commutator
-representation (for instance, the legacy `U2` total-density slot contributes
-$`e^{-x_2}`$ with $`x_2=\sqrt{-2U_2\Delta\tau}\,\phi_2`$, giving
-$`e^{-(x_2'-x_2)}`$ in `ratio_constant`; the convergent $`U(\hat n_b-\hat n_c)^2`$
-channel has zero scalar shift). Re-derive this factor for a different
+representation (for the $`U(\hat n_b-\hat n_c)^2`$ interaction this scalar
+shift vanishes identically; if a new HS generator has a nonzero shift, carry it
+explicitly into the Metropolis weight ratio). Re-derive this factor for any new
 quadratic generator or Nambu convention.
 
 The local determinant factor currently uses
@@ -226,8 +222,8 @@ names, with different matrix dimensions and update formulas.
 | Input and dimensions | `src/<solver>/src/calc_basic.f90`: `read_input`, `Params_set` | Read and broadcast new parameters; separate cells, sites, flavors, and sectors; record them in run metadata. `RT=1` is currently assigned here. |
 | Crystal and graph | `src/<solver>/src/lattice.f90`: `Lattice_make` | Update `L_bonds`, `LT_bonds`, site/sector index maps, real/reciprocal vectors, and Fourier phases. |
 | Quadratic propagation | `src/<solver>/src/non_interact.f90`: `def_hamT`, `opT_set`; paired `exp_general_matrix` | Build the new hopping/pairing matrix and its inverse-time factors, keeping the physical and commutator conventions distinct. |
-| Fields and channel schedule | `fields.f90`: `AuxConf_make`; `model.f90`: `Model_init`; `local_sweep.f90` | Update field support, channel allocation, initial/restart I/O, and both sweep directions. The active schedule explicitly uses two channels. |
-| HS factors | `operator_Hubbard.f90`: `opU_set`, `opU_get_delta`, `opU_mmult_L/R` | Implement the derived operator, field measure, scalar, and local matrix change. In the paired code, coupling sign currently selects the channel type. |
+| Fields and channel schedule | `fields.f90`: `AuxConf_make`; `model.f90`: `Model_init`; `local_sweep.f90` | Update field support, channel allocation, initial/restart I/O, and both sweep directions. The active schedule uses one onsite channel (`Naux = 1`). |
+| HS factors | `operator_Hubbard.f90`: `opU_set`, `opU_get_delta`, `opU_mmult_L/R` | Implement the derived operator, field measure, scalar, and local matrix change. |
 | Ratios and Green updates | `localU.f90`: `LocalU_metro`; `multiply.f90`; `stabilization.f90` | Match update support and rank, derive the determinant ratio, and verify stabilized propagation against direct matrix products. |
 | Measurements | `obser_equal.f90`: `Obs_equal_calc`; `fourier_trans.f90` | Change kinetic, interaction, pairing, and momentum estimators with the Hamiltonian; carry definitions into file output and analysis. |
 | Campaigns and references | `src/<solver>/run_paper.py`, `src/<solver>/benchmarks/campaign*.py`, ED files below | Generate consistent solver/ED inputs, validate the implemented model, and report every new parameter and reference cutoff. |
@@ -255,11 +251,11 @@ Consult the source directly through the
   one site and uses only diagonal entries of its $`4\times4`$ `Delta`.
   Adding off-diagonal entries to that array alone does not implement the
   required Woodbury update.
-- **Channel signs encode operators.** The paired `opU_set` uses the non-negative
-  `U1` slot for $`(\hat n_b-\hat n_c)^2`$ and the legacy non-positive `U2` slot
-  for $`(\hat n_b+\hat n_c)^2`$. Opposite signs or additional operators require
-  explicit channel definitions; renaming `Op_U1` or changing a JSON number does
-  not change that dispatch.
+- **Each interaction channel defines its own HS operator.** The current
+  `opU_set` implements the onsite $`U(\hat n_b-\hat n_c)^2`$ ($`U\geq0`$)
+  channel. Adding a new interaction channel requires defining its HS generator,
+  normal-ordering shift, and field slot in `fields.f90`, `operator_Hubbard.f90`,
+  and `local_sweep.f90`.
 - **Measurements contain the old Hamiltonian explicitly.** Kinetic energy
   sums the scalar `RT` over `L_bonds`; paired energy uses onsite
   `RDelta*pair_equal`. Update these when propagation changes. The current
@@ -335,7 +331,7 @@ t_1\cos(\mathbf k\cdot\mathbf a_1)
 
 This change preserves the antiunitary TRS $`\Theta=\sigma_x\mathcal K`$ and
 conjugate-flavor relation for equal real hoppings with the onsite $`U\geq0`$
-interaction (`U1 = U, U2 = 0`). With uniform real onsite pairing, a simple
+interaction. With uniform real onsite pairing, a simple
 sufficient thermal bound is
 
 ```math
@@ -345,8 +341,8 @@ sufficient thermal bound is
 It follows from a lower bound on the hopping spectrum and need not be the
 tight band minimum. As a concrete implementation test, use
 $`(t_1,t_2,t_3)=(1,0.8,0.35)`$, $`\mu=-5`$, $`\beta=1`$ and first set
-$`U=0`$ (`U1 = U2 = 0`). Test $`\Delta=0`$ and, for the paired extension,
-$`\Delta=0.1`$. Then exercise the interaction at $`U=0.7`$ (`U1 = 0.7, U2 = 0`).
+$`U=0`$. Test $`\Delta=0`$ and, for the paired extension,
+$`\Delta=0.1`$. Then exercise the interaction at $`U=0.7`$.
 These are proposed extension tests, not bundled runnable cases.
 
 An agent implementing this request should:

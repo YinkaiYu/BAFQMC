@@ -16,8 +16,7 @@
     "block_size": 10000,
     "dtau": 0.01,
     "iniAmpl": 0.1,
-    "iniBias1": 0.0,
-    "iniBias2": 0.0,
+    "iniBias": 0.0,
     "iniType": 2,
     "is_tau": false,
     "is_warm": true,
@@ -26,8 +25,7 @@
       64464988
     ],
     "shiftLoc": 1.5,
-    "shiftWarm1": 1.0,
-    "shiftWarm2": 1.0
+    "shiftWarm": 1.0
   },
   "ed_policy": {
     "max_density_total": 1.0,
@@ -35,7 +33,6 @@
     "min_completed_shells": 2,
     "statuses": [
       "converged",
-      "low_density_cutoff_accepted",
       "incomplete"
     ],
     "tail_tolerance": 0.001
@@ -54,37 +51,21 @@
     "S_DW_K"
   ],
   "stability_notes": {
-    "negative_u2": "Negative U2 is a finite-window/cutoff comparison only; accepted points use status low_density_cutoff_accepted.",
-    "u2_zero": "For 3x3 triangular U2=0 runs, use mu < -3."
+    "chemical_potential": "For 3x3 triangular runs, use mu < -3t."
   },
   "sweeps": [
     {
-      "U1": [
+      "U": [
         0.0,
         0.5,
         1.0,
         1.5,
         2.0
       ],
-      "U2": 0.0,
       "beta": 4.0,
       "mu": -3.5,
-      "name": "U1_sweep",
-      "vary": "U1"
-    },
-    {
-      "U1": 1.0,
-      "U2": [
-        0.0,
-        -0.05,
-        -0.1,
-        -0.15,
-        -0.2
-      ],
-      "beta": 1.0,
-      "mu": -5.0,
-      "name": "U2_sweep",
-      "vary": "U2"
+      "name": "U_sweep",
+      "vary": "U"
     }
   ]
 }

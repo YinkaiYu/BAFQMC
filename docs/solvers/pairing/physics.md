@@ -7,7 +7,7 @@ This solver implements finite-temperature grand-canonical DQMC for a two-flavor 
 
 ## Hamiltonian
 
-In the revised manuscript (Eq. (6)), the benchmark Hamiltonian is
+In Eq. (6) of the paper, the benchmark Hamiltonian is
 
 ```math
 \begin{aligned}
@@ -29,23 +29,12 @@ Z=\mathrm{Tr}\,e^{-\beta\hat H_\mu},\qquad
 \hat N_b=\sum_i\hat n_{b,i},\quad \hat N_c=\sum_i\hat n_{c,i}.
 ```
 
-The paired benchmark sets $`U=1`$ (solver inputs `U1 = 1, U2 = 0`),
-$`\mu=-5`$, $`\beta=4`$, and $`\Delta=0,0.05,\ldots,0.30`$; its four observables
-form panels (e–h) of Main Fig. 2. The code reads `U1`, `U2`, `mu`, and real
-`RDelta` from `paramC_sets.txt`; $`t`$ is `RT=1` in `src/calc_basic.f90`. For
-backward compatibility, the executable retains a legacy `U2 <= 0` slot
-multiplying $`(\hat n_{b,i}+\hat n_{c,i})^2`$, giving the general code
-interaction
-
-```math
-(U_1+U_2)(\hat n_{b,i}^2+\hat n_{c,i}^2)
-+2(U_2-U_1)\hat n_{b,i}\hat n_{c,i}
-```
-
-on each site. By Theorem 1 of the manuscript, $`U_2<0`$ violates trace
-convergence at large auxiliary fields, so all convergent simulations and
-current benchmarks set `U2 = 0`. Both BAFQMC and ED use the same input
-coefficients.
+The paired benchmark sets $`U=1`$, $`\mu=-5`$, $`\beta=4`$, and
+$`\Delta=0,0.05,\ldots,0.30`$; its four observables form panels (e–h) of Fig. 2.
+The code reads `U`, `mu`, and real `RDelta` from `paramC_sets.txt`; $`t`$ is
+`RT=1` in `src/calc_basic.f90`. Both BAFQMC and ED implement the same onsite
+interaction $`U(\hat n_{b,i}-\hat n_{c,i})^2 = U(\hat n_{b,i}^2+\hat n_{c,i}^2-2\hat n_{b,i}\hat n_{c,i})`$
+($`U\ge0`$).
 
 ### Manuscript notation and pair phase
 
@@ -87,7 +76,7 @@ e_\Delta=-\Delta P_{\rm paper}=\Delta\,\texttt{pair\_equal}.
 The total pair energy is $`E_\Delta=N_s e_\Delta`$. The physical energy excludes
 $`-\mu(\hat N_b+\hat N_c)`$ throughout both implementations.
 
-With $`U\ge0`$ (`U1 = U, U2 = 0`) and $`\mu<-3t-|\Delta|`$, all free Bogoliubov
+With $`U\ge0`$ and $`\mu<-3t-|\Delta|`$, all free Bogoliubov
 excitation energies are strictly positive, so Theorem 1 guarantees a finite
 bosonic trace for every real auxiliary-field configuration, and Theorem 2 (with
 the antiunitary TRS $`\Theta=e^{-\mathrm i\theta}\sigma_x\mathcal{K}`$,
@@ -149,8 +138,8 @@ current hopping sign convention.
 
 ## Continuous Hubbard-Stratonovich Fields
 
-For the convergent $`U\ge0`$ interaction (`U1 = U, U2 = 0`), the continuous
-Gaussian HS identity on each site and imaginary-time slice is
+For $`U\ge0`$, the continuous Gaussian HS identity on each
+site and imaginary-time slice is
 
 ```math
 e^{-\Delta\tau U(n_b-n_c)^2}
@@ -158,15 +147,10 @@ e^{-\Delta\tau U(n_b-n_c)^2}
 e^{\mathrm i\sqrt{2\Delta\tau U}\,\varphi(n_b-n_c)}.
 ```
 
-The auxiliary fields live on spatial sites, not Nambu sectors:
-`Conf%phi_list(ns, i_site, ntau)`. Slot `ns=1` stores this $`U_1 = U`$ channel
-with complex coefficient $`\mathrm i\sqrt{2\Delta\tau U_1}`$ in
-`OperatorHubbard%alpha`. Slot `ns=2` is a legacy slot retained for the
-non-positive $`U_2`$ channel
-$`e^{-\Delta\tau U_2(n_b+n_c)^2}\propto\int d\phi\,e^{-\phi^2/2}e^{\alpha_2\phi(n_b+n_c)}`$
-with $`\alpha_2=\sqrt{-2\Delta\tau U_2}`$ (inactive when `U2 = 0`, as required
-by Theorem 1 for trace convergence). At zero coupling the corresponding
-coefficient and channel flag are cleared.
+The auxiliary field lives on spatial sites, not Nambu sectors:
+`Conf%phi_list(1, i_site, ntau)` (`Naux = 1`), with purely imaginary coupling
+coefficient $`\mathrm i\sqrt{2\Delta\tau U}`$ stored in `Op_U%alpha`. At zero
+coupling the coefficient and interaction flag are cleared.
 
 ## Nambu Basis Convention
 
@@ -239,48 +223,29 @@ $`\exp(\mp\Delta\tau A)`$.
 
 ## HS Constant In The Nambu Convention
 
-Let $`\lambda_1`$ and $`\lambda_2`$ denote the actual complex coefficients
-that multiply the normal-ordered `U1` and legacy `U2` channels on one
-space-time site:
+Let $`\lambda_1=\mathrm i\sqrt{2\Delta\tau U}\,\varphi`$ denote the imaginary
+field coefficient multiplying $`b^+b-c^+c`$ on one space-time site. In the
+Nambu commutator representation,
 
 ```math
-\lambda_1=\mathrm i\sqrt{2\Delta\tau U_1}\,\varphi,\qquad
-\lambda_2=\alpha_2\phi,\qquad
-\alpha_2=\sqrt{-2\Delta\tau U_2}.
-```
-
-In the Fortran code, `OperatorHubbard%alpha` stores $`\mathrm i\sqrt{2\Delta\tau U_1}`$
-for `ns=1` and $`\alpha_2`$ for `ns=2`. The HS density term satisfies
-
-```math
-\lambda_2(b^+ b+c^+ c)
-+\lambda_1(b^+ b-c^+ c)
+\lambda_1(b^+ b-c^+ c)
 =
 -\frac12\chi^T\Omega
 \begin{pmatrix}
-\lambda_2+\lambda_1&0&0&0\\
-0&\lambda_2-\lambda_1&0&0\\
-0&0&-(\lambda_2+\lambda_1)&0\\
-0&0&0&-(\lambda_2-\lambda_1)
+\lambda_1&0&0&0\\
+0&-\lambda_1&0&0\\
+0&0&-\lambda_1&0\\
+0&0&0&\lambda_1
 \end{pmatrix}
-\chi
--\lambda_2 .
+\chi.
 ```
 
-The final $`-\lambda_2`$ is the bosonic commutator c-number. For the convergent
-$`U_2=0`$ benchmark channel ($`\lambda_2=0`$), this scalar shift vanishes
-identically (`ratio_constant = 1`) because the two flavor coefficients
-$`\pm\lambda_1`$ sum to zero. When the legacy `CHANNEL_TOTAL` (`ns=2`,
-$`U_2<0`$) slot is active, a local update contributes
-
-```math
-\frac{e^{-\alpha_2\phi'}}{e^{-\alpha_2\phi}}
-=
-\exp[-\alpha_2(\phi'-\phi)]
-```
-
-to `ratio_constant`, implemented in `src/operator_Hubbard.f90` as
-`expalpha_old / expalpha_new`.
+Because the two flavor coefficients $`\pm\lambda_1`$ sum to zero, the bosonic
+commutator c-number vanishes identically for every local update of
+$`U(\hat n_b-\hat n_c)^2`$. (For a general diagonal Nambu generator whose
+particle-sector trace $`\sum_\alpha \lambda_\alpha`$ is nonzero, the c-number
+shift $`-\frac12\sum_\alpha\lambda_\alpha`$ must be included explicitly in the
+Metropolis weight ratio.)
 
 ## Green Matrix And Local Determinant Factor
 
@@ -306,14 +271,12 @@ physical $`G`$. The local Metropolis probability is
 p(\phi\to\phi')=
 \min\left[
 1,\left|
-\texttt{ratio\_constant}\,
 \texttt{ratio\_gaussian}\,
 \texttt{ratio\_det}
 \right|\right],
 ```
 
-where `ratio_constant = 1` for the convergent $`U_1 = U`$ channel (and
-$`e^{-\alpha_2(\phi'-\phi)}`$ if the legacy `U2` slot is active), and
+where
 
 ```math
 \texttt{ratio\_gaussian}
@@ -576,7 +539,7 @@ e_\mu=-\mu\rho,\qquad e_{\rm grand}=e+e_\mu=e-\mu\rho.
 | `numsquare_up` | $`\sum_{i,j}\mathrm{Re}\,D_{bb}(i,j)`$ | total | $`N_b^2`$ | `mean` | yes | yes |
 | `numsquare_do` | $`\sum_{i,j}\mathrm{Re}\,D_{cc}(i,j)`$ | total | $`N_c^2`$ | `mean` | yes | yes |
 | `pair_equal` | $`N_s^{-1}\sum_i\mathrm{Re}\langle b_i c_i+b_i^+ c_i^+\rangle`$ | per site | $`N_s^{-1}\partial F/\partial\Delta`$ | `mean` | zero check | yes |
-| `interaction_energy_density` | $`(U_1+U_2)(M_b^{(2)}+M_c^{(2)})/N_s+2(U_2-U_1)\texttt{doubleOcc}`$ | per site | `interaction_energy_density` | `mean` | no | yes |
+| `interaction_energy_density` | $`U[(M_b^{(2)}+M_c^{(2)})/N_s-2\texttt{doubleOcc}]`$ | per site | `interaction_energy_density` | `mean` | no | yes |
 | `pairing_energy_density` | $`\Delta\,\texttt{pair\_equal}`$ | per site | `pairing_energy_density` | `mean` | zero check | yes |
 | `energy_density` | $`e=E/N_s=e_t+e_U+e_\Delta`$, excluding $`-\mu N`$; paper plots use $`-E=-N_s e`$ | per site storage | `energy_density` | `mean` | no | yes |
 | `chemical_energy_density` | $`-\mu\rho`$ | per site | `chemical_energy_density` | `mean` | diagnostic | diagnostic |

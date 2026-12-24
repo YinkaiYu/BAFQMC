@@ -2,10 +2,10 @@
   "cases": [
     {
       "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U1_0_mu-3.5_b4.json",
+      "ed_file": "number_conserving/ed/triangle_3x3_U_0_mu-3.5_b4.json",
       "ed_status": "incomplete",
-      "id": "triangle_3x3_U1_0_mu-3.5_b4",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U1_0_mu-3.5_b4",
+      "id": "triangle_3x3_U_0_mu-3.5_b4",
+      "input_dir": "number_conserving/inputs/triangle_3x3_U_0_mu-3.5_b4",
       "model": "number_conserving",
       "observables": {
         "S_DW_K": {
@@ -48,14 +48,13 @@
       "parameters": {
         "Lx": 3,
         "Ly": 3,
-        "U1": 0.0,
-        "U2": 0.0,
+        "U": 0.0,
         "beta": 4.0,
         "max_total_particles": 10,
         "mu": -3.5,
         "t": 1.0
       },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U1_0_mu-3.5_b4.tar.gz",
+      "raw_archive": "number_conserving/raw/triangle_3x3_U_0_mu-3.5_b4.tar.gz",
       "reference_kind": "exact_free_boson",
       "row": 0,
       "samples": 100000,
@@ -64,10 +63,10 @@
     },
     {
       "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U1_0.25_mu-3.5_b4.json",
+      "ed_file": "number_conserving/ed/triangle_3x3_U_0.25_mu-3.5_b4.json",
       "ed_status": "converged",
-      "id": "triangle_3x3_U1_0.25_mu-3.5_b4",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U1_0.25_mu-3.5_b4",
+      "id": "triangle_3x3_U_0.25_mu-3.5_b4",
+      "input_dir": "number_conserving/inputs/triangle_3x3_U_0.25_mu-3.5_b4",
       "model": "number_conserving",
       "observables": {
         "S_DW_K": {
@@ -110,14 +109,13 @@
       "parameters": {
         "Lx": 3,
         "Ly": 3,
-        "U1": 0.25,
-        "U2": 0.0,
+        "U": 0.25,
         "beta": 4.0,
         "max_total_particles": 10,
         "mu": -3.5,
         "t": 1.0
       },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U1_0.25_mu-3.5_b4.tar.gz",
+      "raw_archive": "number_conserving/raw/triangle_3x3_U_0.25_mu-3.5_b4.tar.gz",
       "reference_kind": "finite_cutoff_ed",
       "row": 0,
       "samples": 100000,
@@ -126,10 +124,10 @@
     },
     {
       "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U1_0.5_mu-3.5_b4.json",
+      "ed_file": "number_conserving/ed/triangle_3x3_U_0.5_mu-3.5_b4.json",
       "ed_status": "converged",
-      "id": "triangle_3x3_U1_0.5_mu-3.5_b4",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U1_0.5_mu-3.5_b4",
+      "id": "triangle_3x3_U_0.5_mu-3.5_b4",
+      "input_dir": "number_conserving/inputs/triangle_3x3_U_0.5_mu-3.5_b4",
       "model": "number_conserving",
       "observables": {
         "S_DW_K": {
@@ -172,14 +170,13 @@
       "parameters": {
         "Lx": 3,
         "Ly": 3,
-        "U1": 0.5,
-        "U2": 0.0,
+        "U": 0.5,
         "beta": 4.0,
         "max_total_particles": 10,
         "mu": -3.5,
         "t": 1.0
       },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U1_0.5_mu-3.5_b4.tar.gz",
+      "raw_archive": "number_conserving/raw/triangle_3x3_U_0.5_mu-3.5_b4.tar.gz",
       "reference_kind": "finite_cutoff_ed",
       "row": 0,
       "samples": 100000,
@@ -188,10 +185,10 @@
     },
     {
       "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U1_0.75_mu-3.5_b4.json",
+      "ed_file": "number_conserving/ed/triangle_3x3_U_0.75_mu-3.5_b4.json",
       "ed_status": "converged",
-      "id": "triangle_3x3_U1_0.75_mu-3.5_b4",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U1_0.75_mu-3.5_b4",
+      "id": "triangle_3x3_U_0.75_mu-3.5_b4",
+      "input_dir": "number_conserving/inputs/triangle_3x3_U_0.75_mu-3.5_b4",
       "model": "number_conserving",
       "observables": {
         "S_DW_K": {
@@ -234,14 +231,13 @@
       "parameters": {
         "Lx": 3,
         "Ly": 3,
-        "U1": 0.75,
-        "U2": 0.0,
+        "U": 0.75,
         "beta": 4.0,
         "max_total_particles": 10,
         "mu": -3.5,
         "t": 1.0
       },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U1_0.75_mu-3.5_b4.tar.gz",
+      "raw_archive": "number_conserving/raw/triangle_3x3_U_0.75_mu-3.5_b4.tar.gz",
       "reference_kind": "finite_cutoff_ed",
       "row": 0,
       "samples": 100000,
@@ -250,10 +246,10 @@
     },
     {
       "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U1_1_mu-3.5_b4.json",
+      "ed_file": "number_conserving/ed/triangle_3x3_U_1_mu-3.5_b4.json",
       "ed_status": "converged",
-      "id": "triangle_3x3_U1_1_mu-3.5_b4",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U1_1_mu-3.5_b4",
+      "id": "triangle_3x3_U_1_mu-3.5_b4",
+      "input_dir": "number_conserving/inputs/triangle_3x3_U_1_mu-3.5_b4",
       "model": "number_conserving",
       "observables": {
         "S_DW_K": {
@@ -296,14 +292,13 @@
       "parameters": {
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
+        "U": 1.0,
         "beta": 4.0,
         "max_total_particles": 10,
         "mu": -3.5,
         "t": 1.0
       },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U1_1_mu-3.5_b4.tar.gz",
+      "raw_archive": "number_conserving/raw/triangle_3x3_U_1_mu-3.5_b4.tar.gz",
       "reference_kind": "finite_cutoff_ed",
       "row": 0,
       "samples": 100000,
@@ -312,10 +307,10 @@
     },
     {
       "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U1_1.25_mu-3.5_b4.json",
+      "ed_file": "number_conserving/ed/triangle_3x3_U_1.25_mu-3.5_b4.json",
       "ed_status": "converged",
-      "id": "triangle_3x3_U1_1.25_mu-3.5_b4",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U1_1.25_mu-3.5_b4",
+      "id": "triangle_3x3_U_1.25_mu-3.5_b4",
+      "input_dir": "number_conserving/inputs/triangle_3x3_U_1.25_mu-3.5_b4",
       "model": "number_conserving",
       "observables": {
         "S_DW_K": {
@@ -358,14 +353,13 @@
       "parameters": {
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.25,
-        "U2": 0.0,
+        "U": 1.25,
         "beta": 4.0,
         "max_total_particles": 10,
         "mu": -3.5,
         "t": 1.0
       },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U1_1.25_mu-3.5_b4.tar.gz",
+      "raw_archive": "number_conserving/raw/triangle_3x3_U_1.25_mu-3.5_b4.tar.gz",
       "reference_kind": "finite_cutoff_ed",
       "row": 0,
       "samples": 100000,
@@ -374,10 +368,10 @@
     },
     {
       "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U1_1.5_mu-3.5_b4.json",
+      "ed_file": "number_conserving/ed/triangle_3x3_U_1.5_mu-3.5_b4.json",
       "ed_status": "converged",
-      "id": "triangle_3x3_U1_1.5_mu-3.5_b4",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U1_1.5_mu-3.5_b4",
+      "id": "triangle_3x3_U_1.5_mu-3.5_b4",
+      "input_dir": "number_conserving/inputs/triangle_3x3_U_1.5_mu-3.5_b4",
       "model": "number_conserving",
       "observables": {
         "S_DW_K": {
@@ -420,14 +414,13 @@
       "parameters": {
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.5,
-        "U2": 0.0,
+        "U": 1.5,
         "beta": 4.0,
         "max_total_particles": 10,
         "mu": -3.5,
         "t": 1.0
       },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U1_1.5_mu-3.5_b4.tar.gz",
+      "raw_archive": "number_conserving/raw/triangle_3x3_U_1.5_mu-3.5_b4.tar.gz",
       "reference_kind": "finite_cutoff_ed",
       "row": 0,
       "samples": 100000,
@@ -436,10 +429,10 @@
     },
     {
       "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U1_2_mu-3.5_b4.json",
+      "ed_file": "number_conserving/ed/triangle_3x3_U_2_mu-3.5_b4.json",
       "ed_status": "converged",
-      "id": "triangle_3x3_U1_2_mu-3.5_b4",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U1_2_mu-3.5_b4",
+      "id": "triangle_3x3_U_2_mu-3.5_b4",
+      "input_dir": "number_conserving/inputs/triangle_3x3_U_2_mu-3.5_b4",
       "model": "number_conserving",
       "observables": {
         "S_DW_K": {
@@ -482,453 +475,18 @@
       "parameters": {
         "Lx": 3,
         "Ly": 3,
-        "U1": 2.0,
-        "U2": 0.0,
+        "U": 2.0,
         "beta": 4.0,
         "max_total_particles": 10,
         "mu": -3.5,
         "t": 1.0
       },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U1_2_mu-3.5_b4.tar.gz",
+      "raw_archive": "number_conserving/raw/triangle_3x3_U_2_mu-3.5_b4.tar.gz",
       "reference_kind": "finite_cutoff_ed",
       "row": 0,
       "samples": 100000,
       "skip_samples": 0,
       "x": 2.0
-    },
-    {
-      "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U2_-0.6_mu-7_b1.json",
-      "ed_status": "low_density_cutoff_accepted",
-      "id": "triangle_3x3_U2_-0.6_mu-7_b1",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U2_-0.6_mu-7_b1",
-      "model": "number_conserving",
-      "observables": {
-        "S_DW_K": {
-          "dqmc": 0.0007384324028200066,
-          "ed": 0.0007400590783085573,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 4.913134578292701e-06,
-          "z_score": -0.33108710185502366
-        },
-        "S_SF_K": {
-          "dqmc": 0.0028148654996929695,
-          "ed": 0.002821652023062288,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 1.5552353529867777e-05,
-          "z_score": -0.43636632592523417
-        },
-        "density_total": {
-          "dqmc": 0.006497375488519056,
-          "ed": 0.006509946781841398,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 4.222588441929624e-05,
-          "z_score": -0.29771533492375135
-        },
-        "energy_density": {
-          "dqmc": -0.014511274933613923,
-          "ed": -0.014542406096890954,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 7.77169365330826e-05,
-          "z_score": 0.40057115817707334
-        }
-      },
-      "parameters": {
-        "Lx": 3,
-        "Ly": 3,
-        "U1": 1.0,
-        "U2": -0.6,
-        "beta": 1.0,
-        "max_total_particles": 8,
-        "mu": -7.0,
-        "t": 1.0
-      },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U2_-0.6_mu-7_b1.tar.gz",
-      "reference_kind": "finite_cutoff_ed",
-      "row": 1,
-      "samples": 100000,
-      "skip_samples": 0,
-      "x": -0.6
-    },
-    {
-      "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U2_-0.5_mu-7_b1.json",
-      "ed_status": "low_density_cutoff_accepted",
-      "id": "triangle_3x3_U2_-0.5_mu-7_b1",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U2_-0.5_mu-7_b1",
-      "model": "number_conserving",
-      "observables": {
-        "S_DW_K": {
-          "dqmc": 0.0006599611563699076,
-          "ed": 0.0006598743181688734,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 4.014400657299993e-06,
-          "z_score": 0.021631672682279685
-        },
-        "S_SF_K": {
-          "dqmc": 0.0025341590697462806,
-          "ed": 0.0025344437319338928,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 1.2809048635002737e-05,
-          "z_score": -0.022223523051843698
-        },
-        "density_total": {
-          "dqmc": 0.005840914416938417,
-          "ed": 0.005839430490698387,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 3.478470783008261e-05,
-          "z_score": 0.04266030484656518
-        },
-        "energy_density": {
-          "dqmc": -0.012423998760124183,
-          "ed": -0.012421882027009857,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 5.9805159152917585e-05,
-          "z_score": -0.03539382127407731
-        }
-      },
-      "parameters": {
-        "Lx": 3,
-        "Ly": 3,
-        "U1": 1.0,
-        "U2": -0.5,
-        "beta": 1.0,
-        "max_total_particles": 8,
-        "mu": -7.0,
-        "t": 1.0
-      },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U2_-0.5_mu-7_b1.tar.gz",
-      "reference_kind": "finite_cutoff_ed",
-      "row": 1,
-      "samples": 100000,
-      "skip_samples": 0,
-      "x": -0.5
-    },
-    {
-      "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U2_-0.4_mu-7_b1.json",
-      "ed_status": "low_density_cutoff_accepted",
-      "id": "triangle_3x3_U2_-0.4_mu-7_b1",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U2_-0.4_mu-7_b1",
-      "model": "number_conserving",
-      "observables": {
-        "S_DW_K": {
-          "dqmc": 0.0005905608260825887,
-          "ed": 0.0005907767082604558,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 3.1279824315639226e-06,
-          "z_score": -0.06901642914893039
-        },
-        "S_SF_K": {
-          "dqmc": 0.0022788022133110263,
-          "ed": 0.0022802943233553173,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 1.0135843047700579e-05,
-          "z_score": -0.1472112420514964
-        },
-        "density_total": {
-          "dqmc": 0.005247903210259942,
-          "ed": 0.005249284611871843,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 2.7565339735065283e-05,
-          "z_score": -0.05011371618045228
-        },
-        "energy_density": {
-          "dqmc": -0.01061232905936528,
-          "ed": -0.01061719772358789,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 4.468282730245381e-05,
-          "z_score": 0.1089605227899651
-        }
-      },
-      "parameters": {
-        "Lx": 3,
-        "Ly": 3,
-        "U1": 1.0,
-        "U2": -0.4,
-        "beta": 1.0,
-        "max_total_particles": 8,
-        "mu": -7.0,
-        "t": 1.0
-      },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U2_-0.4_mu-7_b1.tar.gz",
-      "reference_kind": "finite_cutoff_ed",
-      "row": 1,
-      "samples": 100000,
-      "skip_samples": 0,
-      "x": -0.4
-    },
-    {
-      "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U2_-0.3_mu-7_b1.json",
-      "ed_status": "low_density_cutoff_accepted",
-      "id": "triangle_3x3_U2_-0.3_mu-7_b1",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U2_-0.3_mu-7_b1",
-      "model": "number_conserving",
-      "observables": {
-        "S_DW_K": {
-          "dqmc": 0.0005301207219978168,
-          "ed": 0.0005302734840042115,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 2.4228119569163614e-06,
-          "z_score": -0.06305153231502125
-        },
-        "S_SF_K": {
-          "dqmc": 0.0020529368885916863,
-          "ed": 0.0020541211918234104,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 7.704562591902678e-06,
-          "z_score": -0.1537145318241283
-        },
-        "density_total": {
-          "dqmc": 0.004724901334777746,
-          "ed": 0.0047258669857773855,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 2.1384924754395673e-05,
-          "z_score": -0.04515568844545949
-        },
-        "energy_density": {
-          "dqmc": -0.009065948557263776,
-          "ed": -0.00906987373178684,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 3.149657204892148e-05,
-          "z_score": 0.12462227689311095
-        }
-      },
-      "parameters": {
-        "Lx": 3,
-        "Ly": 3,
-        "U1": 1.0,
-        "U2": -0.3,
-        "beta": 1.0,
-        "max_total_particles": 8,
-        "mu": -7.0,
-        "t": 1.0
-      },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U2_-0.3_mu-7_b1.tar.gz",
-      "reference_kind": "finite_cutoff_ed",
-      "row": 1,
-      "samples": 100000,
-      "skip_samples": 0,
-      "x": -0.3
-    },
-    {
-      "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U2_-0.2_mu-7_b1.json",
-      "ed_status": "low_density_cutoff_accepted",
-      "id": "triangle_3x3_U2_-0.2_mu-7_b1",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U2_-0.2_mu-7_b1",
-      "model": "number_conserving",
-      "observables": {
-        "S_DW_K": {
-          "dqmc": 0.0004767917154163923,
-          "ed": 0.0004768481273974076,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 2.027155494722549e-06,
-          "z_score": -0.02782814695870681
-        },
-        "S_SF_K": {
-          "dqmc": 0.0018516495906779223,
-          "ed": 0.001852094519459317,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 6.49934960045515e-06,
-          "z_score": -0.06845743170417683
-        },
-        "density_total": {
-          "dqmc": 0.004259177779494578,
-          "ed": 0.004259403499212798,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 1.8027756659641612e-05,
-          "z_score": -0.012520677002792595
-        },
-        "energy_density": {
-          "dqmc": -0.007737749761191513,
-          "ed": -0.007737927923372793,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 2.4690436661443118e-05,
-          "z_score": 0.00721583760233348
-        }
-      },
-      "parameters": {
-        "Lx": 3,
-        "Ly": 3,
-        "U1": 1.0,
-        "U2": -0.2,
-        "beta": 1.0,
-        "max_total_particles": 8,
-        "mu": -7.0,
-        "t": 1.0
-      },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U2_-0.2_mu-7_b1.tar.gz",
-      "reference_kind": "finite_cutoff_ed",
-      "row": 1,
-      "samples": 100000,
-      "skip_samples": 0,
-      "x": -0.2
-    },
-    {
-      "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U2_-0.1_mu-7_b1.json",
-      "ed_status": "low_density_cutoff_accepted",
-      "id": "triangle_3x3_U2_-0.1_mu-7_b1",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U2_-0.1_mu-7_b1",
-      "model": "number_conserving",
-      "observables": {
-        "S_DW_K": {
-          "dqmc": 0.00042961007970864217,
-          "ed": 0.00042940102929416734,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 1.512996550672763e-06,
-          "z_score": 0.13816978920531528
-        },
-        "S_SF_K": {
-          "dqmc": 0.0016714610168946566,
-          "ed": 0.0016711423867776882,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 4.805098407144882e-06,
-          "z_score": 0.06631084110464944
-        },
-        "density_total": {
-          "dqmc": 0.0038442616799292235,
-          "ed": 0.0038422657818878003,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 1.3537427344473325e-05,
-          "z_score": 0.14743554965323843
-        },
-        "energy_density": {
-          "dqmc": -0.006590358856603087,
-          "ed": -0.006588623263085799,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 1.6952565164997094e-05,
-          "z_score": -0.10237940396607052
-        }
-      },
-      "parameters": {
-        "Lx": 3,
-        "Ly": 3,
-        "U1": 1.0,
-        "U2": -0.1,
-        "beta": 1.0,
-        "max_total_particles": 8,
-        "mu": -7.0,
-        "t": 1.0
-      },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U2_-0.1_mu-7_b1.tar.gz",
-      "reference_kind": "finite_cutoff_ed",
-      "row": 1,
-      "samples": 100000,
-      "skip_samples": 0,
-      "x": -0.1
-    },
-    {
-      "block_size": 10000,
-      "ed_file": "number_conserving/ed/triangle_3x3_U2_0_mu-7_b1.json",
-      "ed_status": "converged",
-      "id": "triangle_3x3_U2_0_mu-7_b1",
-      "input_dir": "number_conserving/inputs/triangle_3x3_U2_0_mu-7_b1",
-      "model": "number_conserving",
-      "observables": {
-        "S_DW_K": {
-          "dqmc": 0.00038646017323348055,
-          "ed": 0.0003870854981759543,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 8.076246637080312e-07,
-          "z_score": -0.77427667897447
-        },
-        "S_SF_K": {
-          "dqmc": 0.0015068161207784302,
-          "ed": 0.0015087275839611542,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 2.7030783779734452e-06,
-          "z_score": -0.7071430848250383
-        },
-        "density_total": {
-          "dqmc": 0.00346270321441832,
-          "ed": 0.0034682754338637082,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 7.218059390849388e-06,
-          "z_score": -0.7719830419312319
-        },
-        "energy_density": {
-          "dqmc": -0.00559035452215304,
-          "ed": -0.005595545313200564,
-          "pass_uncertainty": true,
-          "reason": "ok",
-          "reliable": true,
-          "stderr": 9.18647372774793e-06,
-          "z_score": 0.5650471771170482
-        }
-      },
-      "parameters": {
-        "Lx": 3,
-        "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
-        "beta": 1.0,
-        "max_total_particles": 8,
-        "mu": -7.0,
-        "t": 1.0
-      },
-      "raw_archive": "number_conserving/raw/triangle_3x3_U2_0_mu-7_b1.tar.gz",
-      "reference_kind": "finite_cutoff_ed",
-      "row": 1,
-      "samples": 100000,
-      "skip_samples": 0,
-      "x": 0.0
     },
     {
       "block_size": 10000,
@@ -979,8 +537,7 @@
         "Delta": 0.0,
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
+        "U": 1.0,
         "basis_cap": 200000,
         "beta": 4.0,
         "case": "triangle_pairing_delta_3x3_D0_mum5_b4",
@@ -1045,8 +602,7 @@
         "Delta": 0.05,
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
+        "U": 1.0,
         "basis_cap": 200000,
         "beta": 4.0,
         "case": "triangle_pairing_delta_3x3_D0p05_mum5_b4",
@@ -1111,8 +667,7 @@
         "Delta": 0.1,
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
+        "U": 1.0,
         "basis_cap": 200000,
         "beta": 4.0,
         "case": "triangle_pairing_delta_3x3_D0p1_mum5_b4",
@@ -1177,8 +732,7 @@
         "Delta": 0.15,
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
+        "U": 1.0,
         "basis_cap": 200000,
         "beta": 4.0,
         "case": "triangle_pairing_delta_3x3_D0p15_mum5_b4",
@@ -1243,8 +797,7 @@
         "Delta": 0.2,
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
+        "U": 1.0,
         "basis_cap": 200000,
         "beta": 4.0,
         "case": "triangle_pairing_delta_3x3_D0p2_mum5_b4",
@@ -1309,8 +862,7 @@
         "Delta": 0.25,
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
+        "U": 1.0,
         "basis_cap": 200000,
         "beta": 4.0,
         "case": "triangle_pairing_delta_3x3_D0p25_mum5_b4",
@@ -1375,8 +927,7 @@
         "Delta": 0.3,
         "Lx": 3,
         "Ly": 3,
-        "U1": 1.0,
-        "U2": 0.0,
+        "U": 1.0,
         "basis_cap": 200000,
         "beta": 4.0,
         "case": "triangle_pairing_delta_3x3_D0p3_mum5_b4",
@@ -1397,13 +948,13 @@
   "sources": {
     "number_conserving": {
       "campaign": "integrated_number_conserving_bafqmc_ed_3x3",
-      "repository": "BAFQMC",
-      "description": "Current paper-notation BAFQMC and ED benchmark records."
+      "description": "Current paper-notation BAFQMC and ED benchmark records.",
+      "repository": "BAFQMC"
     },
     "pairing": {
       "campaign": "integrated_pairing_bafqmc_ed_3x3",
-      "repository": "BAFQMC",
-      "description": "Current paper-notation paired BAFQMC and ED benchmark records."
+      "description": "Current paper-notation paired BAFQMC and ED benchmark records.",
+      "repository": "BAFQMC"
     }
   }
 }

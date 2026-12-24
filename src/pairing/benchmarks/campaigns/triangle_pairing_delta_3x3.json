@@ -22,8 +22,7 @@
     "block_size": 10000,
     "dtau": 0.01,
     "iniAmpl": 0.1,
-    "iniBias1": 0.0,
-    "iniBias2": 0.0,
+    "iniBias": 0.0,
     "iniType": 2,
     "is_tau": false,
     "is_warm": true,
@@ -31,8 +30,7 @@
       13579113
     ],
     "shiftLoc": 1.0,
-    "shiftWarm1": 1.0,
-    "shiftWarm2": 1.0
+    "shiftWarm": 1.0
   },
   "ed_defaults": {
     "basis_cap": 200000,
@@ -60,8 +58,7 @@
   "parameters": {
     "Lx": 3,
     "Ly": 3,
-    "U1": 1.0,
-    "U2": 0.0,
+    "U": 1.0,
     "beta": 4.0,
     "mu": -3.5,
     "t": 1.0

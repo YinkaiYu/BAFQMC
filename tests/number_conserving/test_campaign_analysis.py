@@ -16,7 +16,7 @@ class CampaignAnalysisTests(unittest.TestCase):
     def ed_payload(
         self,
         *,
-        u2: float,
+        u: float,
         status: str,
         density_total: float = 0.1,
         completed_shells: int = 3,
@@ -26,7 +26,7 @@ class CampaignAnalysisTests(unittest.TestCase):
         observables["density_total"] = density_total
         return {
             "schema_version": 1,
-            "parameters": {"U2": u2},
+            "parameters": {"U": u},
             "status": status,
             "completed_shells": completed_shells,
             "observables": observables,
@@ -62,8 +62,7 @@ class CampaignAnalysisTests(unittest.TestCase):
                 "Ly": 3,
                 "beta": 4.0,
                 "mu": -3.5,
-                "U1": 0.0,
-                "U2": 0.0,
+                "U": 0.0,
                 "max_total_particles": 6,
             },
             "status": status,
@@ -176,63 +175,33 @@ class CampaignAnalysisTests(unittest.TestCase):
         self.assertFalse(unstable.reliable)
         self.assertTrue(math.isnan(unstable.value))
 
-    def test_ed_reliability_accepts_bounded_and_negative_u2_statuses(self) -> None:
-        bounded = self.ed_payload(u2=0.0, status="converged")
+    def test_ed_reliability_accepts_converged_and_rejects_incomplete_statuses(self) -> None:
+        bounded = self.ed_payload(u=1.0, status="converged")
         self.assertTrue(ca.ed_reference_reliable(bounded).reliable)
 
-        negative = self.ed_payload(
-            u2=-0.1,
-            status="low_density_cutoff_accepted",
-            density_total=0.01,
-            completed_shells=6,
-            tail=0.5,
-        )
-        decision = ca.ed_reference_reliable(negative)
-        self.assertTrue(decision.reliable)
-        self.assertEqual(decision.kind, "finite_window")
-
-        incomplete = self.ed_payload(u2=0.0, status="incomplete", tail=0.2)
+        incomplete = self.ed_payload(u=1.0, status="incomplete", tail=0.2)
         incomplete_decision = ca.ed_reference_reliable(incomplete)
         self.assertFalse(incomplete_decision.reliable)
         self.assertEqual(
             incomplete_decision.reason,
-            "unsupported_ed_status: status=incomplete, U2=0.0",
+            "unsupported_ed_status: status=incomplete, U=1.0",
         )
 
     def test_ed_reliability_rejects_minimal_or_stale_payloads(self) -> None:
-        minimal = {"parameters": {"U1": 0.0}, "status": "converged"}
+        minimal = {"parameters": {"U": 0.0}, "status": "converged"}
 
         decision = ca.ed_reference_reliable(minimal)
 
         self.assertFalse(decision.reliable)
         self.assertEqual(decision.reason, "unsupported_or_missing_schema_version")
 
-    def test_ed_reliability_cross_checks_tail_and_cutoff_policy(self) -> None:
-        bad_tail = self.ed_payload(u2=0.0, status="converged", tail=0.2)
+    def test_ed_reliability_cross_checks_tail_and_shell_policy(self) -> None:
+        bad_tail = self.ed_payload(u=1.0, status="converged", tail=0.2)
         too_few_converged_shells = self.ed_payload(
-            u2=0.0,
+            u=1.0,
             status="converged",
             completed_shells=1,
             tail=1.0e-5,
-        )
-        high_density = self.ed_payload(
-            u2=-0.1,
-            status="low_density_cutoff_accepted",
-            density_total=2.0,
-            tail=0.5,
-        )
-        too_few_shells = self.ed_payload(
-            u2=-0.1,
-            status="low_density_cutoff_accepted",
-            completed_shells=1,
-            tail=0.5,
-        )
-        too_shallow_for_trusted_window = self.ed_payload(
-            u2=-0.2,
-            status="low_density_cutoff_accepted",
-            density_total=0.032,
-            completed_shells=2,
-            tail=1.0,
         )
 
         self.assertEqual(ca.ed_reference_reliable(bad_tail).reason, "tail_not_converged")
@@ -240,21 +209,9 @@ class CampaignAnalysisTests(unittest.TestCase):
             ca.ed_reference_reliable(too_few_converged_shells).reason,
             "insufficient_completed_shells",
         )
-        self.assertEqual(
-            ca.ed_reference_reliable(high_density).reason,
-            "density_exceeds_cutoff",
-        )
-        self.assertEqual(
-            ca.ed_reference_reliable(too_few_shells).reason,
-            "insufficient_completed_shells",
-        )
-        self.assertEqual(
-            ca.ed_reference_reliable(too_shallow_for_trusted_window).reason,
-            "insufficient_low_density_window_shells",
-        )
 
     def test_ed_reliability_rejects_schema_only_dry_run_payloads(self) -> None:
-        dry_run = self.ed_payload(u2=0.0, status="dry_run")
+        dry_run = self.ed_payload(u=1.0, status="dry_run")
         dry_run["parameters"]["dry_run"] = True
 
         decision = ca.ed_reference_reliable(dry_run)
@@ -332,8 +289,7 @@ class CampaignAnalysisTests(unittest.TestCase):
             "Ly": 3,
             "beta": 4.0,
             "mu": -3.0,
-            "U1": 0.0,
-            "U2": 0.0,
+            "U": 0.0,
             "max_total_particles": 6,
         }
 
@@ -344,8 +300,7 @@ class CampaignAnalysisTests(unittest.TestCase):
                 "Ly": 3,
                 "beta": 4.0,
                 "mu": -3.5,
-                "U1": 0.0,
-                "U2": 0.0,
+                "U": 0.0,
             },
             {"max_total_particles": 6},
         )
@@ -387,7 +342,7 @@ class CampaignAnalysisTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             exact = ca.free_boson_reference_observables(
-                {"Lx": 3, "Ly": 3, "beta": 4.0, "mu": -3.5, "U1": 0.0, "U2": 0.0}
+                {"Lx": 3, "Ly": 3, "beta": 4.0, "mu": -3.5, "U": 0.0}
             )
             self.write_matching_dqmc_outputs(root)
             for name in ("density_total", "energy_density", "doubleOcc"):
@@ -422,8 +377,7 @@ class CampaignAnalysisTests(unittest.TestCase):
                     "Ly": 3,
                     "beta": 4.0,
                     "mu": -3.5,
-                    "U1": 0.0,
-                    "U2": 0.0,
+                    "U": 0.0,
                 },
             )
 
@@ -438,7 +392,7 @@ class CampaignAnalysisTests(unittest.TestCase):
 
     def test_free_boson_reference_reports_flavor_number_second_moments(self) -> None:
         exact = ca.free_boson_reference_observables(
-            {"Lx": 3, "Ly": 3, "beta": 4.0, "mu": -3.5, "U1": 0.0, "U2": 0.0}
+            {"Lx": 3, "Ly": 3, "beta": 4.0, "mu": -3.5, "U": 0.0}
         )
 
         self.assertIn("numsquare_up", exact)

@@ -10,17 +10,13 @@ in Linux or WSL. Use [the installation guide](../../../docs/getting-started.md)
 for dependencies and [the resource measurements](../../../benchmarks/paper/RESOURCES.md)
 for planning.
 
-1. Establish the requested scope. The default (`--scope main`) is all **15
-   current manuscript Fig. 2 points**: 8 `U`-scan points and 7 `Delta`-scan
-   points (`benchmark_combined.pdf`). `--scope historical` selects the 7
-   archived arXiv-v1 `U2 < 0` provenance points (excluded from the revised
-   manuscript because `U2 < 0` violates Theorem 1); `--scope all` includes all
-   22 archived points. `--model number_conserving` or `--model pairing`
-   intersects the selected scope.
+1. Establish the requested subset. The default runs all **15 Fig. 2 points**:
+   8 `U`-scan points and 7 `Delta`-scan points (`benchmark_combined.pdf`).
+   Pass `--model number_conserving` (8 `U`-scan points, panels a–d) or
+   `--model pairing` (7 `Delta`-scan points, panels e–h) to run a single row.
 2. Inspect the environment and relay the cost before starting the requested
    calculation. The reference desktop budget is approximately **11–20 hours,
-   16 GiB RAM, and 8 GiB free disk** for the 15 main-text points (12–24 hours
-   with `--scope all`).
+   16 GiB RAM, and 8 GiB free disk** for all 15 points.
 
    ```bash
    python3 scripts/doctor.py
@@ -50,7 +46,7 @@ for planning.
    python3 reproduce.py --output runs/paper-reproduction --resume
    ```
 
-   Retain the original scope, model, thread setting, and ED interpreter.
+   Retain the original model selection, thread setting, and ED interpreter.
    Completed stages are verified before reuse; an interrupted stage restarts
    from its initial inputs. Inspect `progress.json` and the failed stage log
    before deciding whether an environment or numerical failure needs a fix.

@@ -66,8 +66,7 @@ def build_tensor_hamiltonian(params: dict[str, Any], basis):
     nsite = int(params["Lx"]) * int(params["Ly"])
     bonds = triangular_bonds(int(params["Lx"]), int(params["Ly"]))
     t = float(params["t"])
-    u1 = float(params["U1"])
-    u2 = float(params["U2"])
+    u = float(params["U"])
     mu = float(params["mu"])
     delta = float(params["Delta"])
     hop = [[t, i, j] for i, j in bonds] + [[t, j, i] for i, j in bonds]
@@ -76,10 +75,10 @@ def build_tensor_hamiltonian(params: dict[str, Any], basis):
         ["|+-", hop],
         ["n|", [[-mu, i] for i in range(nsite)]],
         ["|n", [[-mu, i] for i in range(nsite)]],
-        ["nn|", [[u1 + u2, i, i] for i in range(nsite)]],
-        ["|nn", [[u1 + u2, i, i] for i in range(nsite)]],
-        # Paper convention: U1 multiplies relative density and U2 total density.
-        ["n|n", [[2.0 * (u2 - u1), i, i] for i in range(nsite)]],
+        ["nn|", [[u, i, i] for i in range(nsite)]],
+        ["|nn", [[u, i, i] for i in range(nsite)]],
+        # Interaction term U (n_b - n_c)^2 = U (n_b^2 + n_c^2 - 2 n_b n_c), with U >= 0.
+        ["n|n", [[-2.0 * u, i, i] for i in range(nsite)]],
         ["+|+", [[delta, i, i] for i in range(nsite)]],
         ["-|-", [[delta, i, i] for i in range(nsite)]],
     ]
@@ -206,13 +205,11 @@ def tensor_observable_values(
     onsite_n2_up = avg(tensor_onsite_n2_operator(nsite, basis, "b"), "onsite_n2_up")
     onsite_n2_do = avg(tensor_onsite_n2_operator(nsite, basis, "c"), "onsite_n2_do")
     pair_equal = avg(tensor_pair_equal_operator(nsite, basis), "pair_equal")
-    u1 = float(params["U1"])
-    u2 = float(params["U2"])
+    u = float(params["U"])
     mu = float(params["mu"])
     delta = float(params["Delta"])
-    interaction_energy_total = (
-        (u1 + u2) * (onsite_n2_up + onsite_n2_do)
-        + 2.0 * (u2 - u1) * float(nsite) * double_occ
+    interaction_energy_total = u * (
+        onsite_n2_up + onsite_n2_do - 2.0 * float(nsite) * double_occ
     )
     pairing_total = delta * float(nsite) * pair_equal
     chemical_energy_total = -mu * total_ne

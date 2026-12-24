@@ -85,20 +85,11 @@ def default_manifest() -> dict[str, Any]:
         ],
         "sweeps": [
             {
-                "name": "U1_sweep",
-                "vary": "U1",
+                "name": "U_sweep",
+                "vary": "U",
                 "mu": -3.5,
                 "beta": 4.0,
-                "U1": [0.0, 0.5, 1.0, 1.5, 2.0],
-                "U2": 0.0,
-            },
-            {
-                "name": "U2_sweep",
-                "vary": "U2",
-                "mu": -5.0,
-                "beta": 1.0,
-                "U1": 1.0,
-                "U2": [0.0, -0.05, -0.1, -0.15, -0.2],
+                "U": [0.0, 0.5, 1.0, 1.5, 2.0],
             },
         ],
         "dqmc_defaults": {
@@ -111,12 +102,10 @@ def default_manifest() -> dict[str, Any]:
             "Nthermal": 0,
             "is_warm": True,
             "Nwarm": 500,
-            "shiftWarm1": 1.0,
-            "shiftWarm2": 1.0,
+            "shiftWarm": 1.0,
             "iniType": 2,
             "iniAmpl": 0.1,
-            "iniBias1": 0.0,
-            "iniBias2": 0.0,
+            "iniBias": 0.0,
             "block_size": 10000,
             "mpi_np": 1,
             "seeds": [64464988],
@@ -128,7 +117,6 @@ def default_manifest() -> dict[str, Any]:
             "min_completed_shells": 2,
             "statuses": [
                 "converged",
-                "low_density_cutoff_accepted",
                 "incomplete",
             ],
         },
@@ -139,11 +127,7 @@ def default_manifest() -> dict[str, Any]:
             "min_ipr_number": 1.0e-8,
         },
         "stability_notes": {
-            "u2_zero": "For 3x3 triangular U2=0 runs, use mu < -3.",
-            "negative_u2": (
-                "Negative U2 is a finite-window/cutoff comparison only; accepted "
-                "points use status low_density_cutoff_accepted."
-            ),
+            "chemical_potential": "For 3x3 triangular runs, use mu < -3t.",
         },
     }
 
@@ -165,8 +149,7 @@ def iter_cases(manifest: dict[str, Any]) -> Iterable[dict[str, Any]]:
                 "Ly": lattice["Ly"],
                 "beta": float(sweep["beta"]),
                 "mu": float(sweep["mu"]),
-                "U1": float(value if vary == "U1" else sweep["U1"]),
-                "U2": float(value if vary == "U2" else sweep["U2"]),
+                "U": float(value if vary == "U" else sweep["U"]),
             }
             case["label"] = _case_label(case)
             yield case
@@ -230,8 +213,7 @@ def write_ed_case(root: Path, case: dict[str, Any], policy: dict[str, Any]) -> P
             "Ly": int(case["Ly"]),
             "beta": float(case["beta"]),
             "mu": float(case["mu"]),
-            "U1": float(case["U1"]),
-            "U2": float(case["U2"]),
+            "U": float(case["U"]),
             "t": float(case.get("t", 1.0)),
             "max_total_particles": max_total_particles,
         },
@@ -305,8 +287,7 @@ def write_results_summary(
                 "Ly": int(case["Ly"]),
                 "beta": float(case["beta"]),
                 "mu": float(case["mu"]),
-                "U1": float(case["U1"]),
-                "U2": float(case["U2"]),
+                "U": float(case["U"]),
             },
             expected_policy=manifest["ed_policy"],
             skip_samples=skip_samples,
@@ -536,15 +517,9 @@ def _format_number(value: Any) -> str:
 
 def _case_label(case: dict[str, Any]) -> str:
     sweep = str(case["sweep"])
-    if sweep.startswith("U2"):
+    if sweep.startswith("U"):
         return (
-            f"U2_{_format_number(case['U2'])}"
-            f"_mu{_format_number(case['mu'])}"
-            f"_b{_format_number(case['beta'])}"
-        )
-    if sweep.startswith("U1"):
-        return (
-            f"U1_{_format_number(case['U1'])}"
+            f"U_{_format_number(case['U'])}"
             f"_mu{_format_number(case['mu'])}"
             f"_b{_format_number(case['beta'])}"
         )
@@ -569,7 +544,7 @@ def _row(*values: Any) -> str:
 
 def _param_text(case: dict[str, Any], defaults: dict[str, Any], ltrot: int) -> str:
     rows = [
-        _row(case["U1"], case["U2"], case["mu"]),
+        _row(case["U"], case["mu"]),
         _row(case["Lx"], case["Ly"], ltrot, case["beta"]),
         _row(case["Lx"], case["Ly"], ltrot),
         _row(defaults["Nwrap"], defaults["Nbin"], defaults["Nsweep"], defaults["shiftLoc"]),
@@ -577,23 +552,21 @@ def _param_text(case: dict[str, Any], defaults: dict[str, Any], ltrot: int) -> s
         _row(
             _fortran_bool(defaults["is_warm"]),
             defaults["Nwarm"],
-            defaults["shiftWarm1"],
-            defaults["shiftWarm2"],
+            defaults["shiftWarm"],
         ),
         _row(
             defaults["iniType"],
             defaults["iniAmpl"],
-            defaults["iniBias1"],
-            defaults["iniBias2"],
+            defaults["iniBias"],
         ),
         "",
-        "U1          U2          mu",
+        "U           mu",
         "Nlx         Nly         Ltrot       Beta",
         "NlxTherm    NlyTherm    LtrotTherm",
         "Nwrap       Nbin        Nsweep      shiftLoc",
         "is_tau      Nthermal",
-        "is_warm     Nwarm       shiftWarm1  shiftWarm2",
-        "iniType     iniAmpl     iniBias1    iniBias2",
+        "is_warm     Nwarm       shiftWarm",
+        "iniType     iniAmpl     iniBias",
     ]
     return "\n".join(rows) + "\n"
 
@@ -617,7 +590,7 @@ def _stage1_html(manifest: dict[str, Any]) -> str:
     case_rows = "\n".join(
         "<tr>"
         f"<td>{html.escape(case['label'])}</td>"
-        f"<td>{case['U1']}</td><td>{case['U2']}</td>"
+        f"<td>{case['U']}</td>"
         f"<td>{case['mu']}</td><td>{case['beta']}</td>"
         "</tr>"
         for case in cases
@@ -650,8 +623,7 @@ def _stage1_html(manifest: dict[str, Any]) -> str:
   <p>模型为双味 Bose-Hubbard 哈密顿量，$L_x=L_y=3$，$L_q=9$。比较对象为 <strong>BAFQMC vs ED</strong>，重点检查低密度窗口内的密度、能量、占据和结构因子是否一致。</p>
   <div class="scroll">
   $$H = t\\sum_{{\\langle ij\\rangle}}(b_i^\\dagger b_j+c_i^\\dagger c_j+\\mathrm{{h.c.}})
-  +U_1\\sum_i(n_{{b,i}}-n_{{c,i}})^2
-  +U_2\\sum_i(n_{{b,i}}+n_{{c,i}})^2.$$
+  +U\\sum_i(n_{{b,i}}-n_{{c,i}})^2.$$
   </div>
 
   <h2>目标可观测量</h2>
@@ -669,24 +641,23 @@ def _stage1_html(manifest: dict[str, Any]) -> str:
   <p>结构因子使用标准 $S_O(q)=\\langle O_q^\\dagger O_q\\rangle/L_q^2$ 归一化；3x3 的分母为 81。晶格约定为 $a_1=(1,0)$、$a_2=(1/2,\\sqrt{{3}}/2)$，reciprocal basis 采用 $2\\pi$ 约定，$b_1=2\\pi(1,-1/\\sqrt{{3}})$、$b_2=2\\pi(0,2/\\sqrt{{3}})$。3x3 的 K 点为 $K=(2/3)b_1+(1/3)b_2=(4\\pi/3,0)$。IPR 从总密度分布 <code>density_site_total</code> 后处理得到，均匀 3x3 分布给出 $1/9$，单站点局域极限给出 1。</p>
 
   <h2>稳定性说明</h2>
-  <p>3x3 三角晶格当前跃迁约定下单粒子能量下界为 $-3$。对于 $U_2=0$ 的 3x3 grand-canonical 点，必须满足 $\\mu < -3$；本 manifest 的主扫描使用 $\\mu=-3.5$。</p>
-  <p>负 $U_2$ 的总密度通道在无限粒子壳层下不是严格有界问题。本阶段只定义低密度有限窗口比较，ED 状态可以是 <code>converged</code>、<code>low_density_cutoff_accepted</code> 或 <code>incomplete</code>；负 $U_2$ 接受点需要明确标为 <code>low_density_cutoff_accepted</code>。</p>
+  <p>3x3 三角晶格当前跃迁约定下单粒子能量下界为 $-3$。grand-canonical 模拟需满足 $\\mu < -3t$ 且 $U \\ge 0$；本 manifest 的主扫描使用 $\\mu=-3.5$。</p>
 
   <h2>参数表</h2>
   <table>
-    <thead><tr><th>Sweep</th><th>mu</th><th>beta</th><th>U1</th><th>U2</th></tr></thead>
+    <thead><tr><th>Sweep</th><th>mu</th><th>beta</th><th>U</th></tr></thead>
     <tbody>{rows}</tbody>
   </table>
   <table>
-    <thead><tr><th>Case</th><th>U1</th><th>U2</th><th>mu</th><th>beta</th></tr></thead>
+    <thead><tr><th>Case</th><th>U</th><th>mu</th><th>beta</th></tr></thead>
     <tbody>{case_rows}</tbody>
   </table>
 
   <h2>DQMC 生产默认值</h2>
-  <p><code>dtau={defaults['dtau']}</code>，<code>Ltrot=beta/dtau</code>，<code>Nbin={defaults['Nbin']}</code>，<code>Nsweep={defaults['Nsweep']}</code>，<code>Nwrap={defaults['Nwrap']}</code>，<code>shiftLoc={defaults['shiftLoc']}</code>，<code>block_size={defaults['block_size']}</code>，<code>mpi_np={defaults['mpi_np']}</code>。Warm-up 使用 <code>is_warm={defaults['is_warm']}</code>，<code>Nwarm={defaults['Nwarm']}</code>，<code>shiftWarm1={defaults['shiftWarm1']}</code>，<code>shiftWarm2={defaults['shiftWarm2']}</code>。</p>
+  <p><code>dtau={defaults['dtau']}</code>，<code>Ltrot=beta/dtau</code>，<code>Nbin={defaults['Nbin']}</code>，<code>Nsweep={defaults['Nsweep']}</code>，<code>Nwrap={defaults['Nwrap']}</code>，<code>shiftLoc={defaults['shiftLoc']}</code>，<code>block_size={defaults['block_size']}</code>，<code>mpi_np={defaults['mpi_np']}</code>。Warm-up 使用 <code>is_warm={defaults['is_warm']}</code>，<code>Nwarm={defaults['Nwarm']}</code>，<code>shiftWarm={defaults['shiftWarm']}</code>。</p>
 
   <h2>ED 截断与状态</h2>
-  <p>当前 ED 壳层起点为 <code>max_total_particles={ed_policy['max_total_particles']}</code>，尾项阈值为 <code>{ed_policy['tail_tolerance']}</code>，负 $U_2$ 低密度窗口要求 <code>density_total &lt;= {ed_policy['max_density_total']}</code> 且至少完成 <code>{ed_policy['min_completed_shells']}</code> 个非零壳层。后处理的论文可信门槛还会进一步要求负 $U_2$ finite-window 点满足 <code>density_total &lt;= 5e-2</code> 且 <code>completed_shells &gt;= 6</code>；更浅的早停 checkpoint 只能作为诊断，不能进入 trusted ED 曲线。</p>
+  <p>当前 ED 壳层上限为 <code>max_total_particles={ed_policy['max_total_particles']}</code>，尾项阈值为 <code>{ed_policy['tail_tolerance']}</code>，至少完成 <code>{ed_policy['min_completed_shells']}</code> 个非零壳层后按尾项判定 <code>converged</code>。</p>
 
   <h2>计算环境</h2>
   <p>{hpc_summary}</p>
@@ -702,8 +673,7 @@ def _sweep_rows(manifest: dict[str, Any]) -> Iterable[str]:
             f"<td>{html.escape(sweep['name'])}</td>"
             f"<td>{sweep['mu']}</td>"
             f"<td>{sweep['beta']}</td>"
-            f"<td>{html.escape(str(sweep['U1']))}</td>"
-            f"<td>{html.escape(str(sweep['U2']))}</td>"
+            f"<td>{html.escape(str(sweep['U']))}</td>"
             "</tr>"
         )
 
@@ -732,8 +702,7 @@ def _compact_case_record(
         "sweep": case["sweep"],
         "Lx": int(case["Lx"]),
         "Ly": int(case["Ly"]),
-        "U1": float(case["U1"]),
-        "U2": float(case["U2"]),
+        "U": float(case["U"]),
         "mu": float(case["mu"]),
         "beta": float(case["beta"]),
         "run_dir": comparison["run_dir"],
@@ -851,8 +820,7 @@ def _write_results_csv(path: Path, records: list[dict[str, Any]]) -> None:
     fieldnames = [
         "case_name",
         "sweep",
-        "U1",
-        "U2",
+        "U",
         "mu",
         "beta",
         "run_dir",
@@ -889,8 +857,7 @@ def _write_results_csv(path: Path, records: list[dict[str, Any]]) -> None:
             base = {
                 "case_name": record["case_name"],
                 "sweep": record["sweep"],
-                "U1": record["U1"],
-                "U2": record["U2"],
+                "U": record["U"],
                 "mu": record["mu"],
                 "beta": record["beta"],
                 "run_dir": record["run_dir"],
@@ -1129,7 +1096,7 @@ def _results_html(manifest: dict[str, Any], payload: dict[str, Any]) -> str:
 <body>
   <h1>BAFQMC vs ED：3x3 Results Summary</h1>
   <p>本报告由 <code>benchmarks/campaign_3x3.py summarize-results</code> 生成。它使用统一的后处理规则：DQMC 误差来自 block mean 的标准误，ED 结果必须先通过 <code>ed_reference_reliable()</code>；未完成、dry-run、截断不可靠或 DQMC 输出不足的点都不会进入 trusted comparison。</p>
-  <p>输入目录：<code>{html.escape(payload['input_dir'])}</code>。block size：<code>{payload['block_size']}</code>；skip samples：<code>{payload['skip_samples']}</code>；stderr tolerance：<code>{payload['stderr_tolerance']}</code>；atol：<code>{payload['atol']}</code>；rtol：<code>{payload['rtol']}</code>。ED 结果还会检查 <code>Lx</code>、<code>Ly</code>、<code>beta</code>、<code>mu</code>、<code>U1</code>、<code>U2</code> 和 <code>max_total_particles</code> 是否与 manifest 对应 case 一致。</p>
+  <p>输入目录：<code>{html.escape(payload['input_dir'])}</code>。block size：<code>{payload['block_size']}</code>；skip samples：<code>{payload['skip_samples']}</code>；stderr tolerance：<code>{payload['stderr_tolerance']}</code>；atol：<code>{payload['atol']}</code>；rtol：<code>{payload['rtol']}</code>。ED 结果还会检查 <code>Lx</code>、<code>Ly</code>、<code>beta</code>、<code>mu</code>、<code>U</code> 和 <code>max_total_particles</code> 是否与 manifest 对应 case 一致。</p>
   <p>状态计数：{counts}</p>
   <p>提交作业计数：{job_counts if job_counts else "未记录 submitted_jobs.json"}</p>
   <h2>Manifest</h2>
@@ -1154,7 +1121,7 @@ def _results_html(manifest: dict[str, Any], payload: dict[str, Any]) -> str:
   <div class="scroll">
     <table>
       <thead>
-        <tr><th>Case</th><th>Sweep</th><th>U1</th><th>U2</th><th>mu</th><th>beta</th><th>Status</th><th>Trusted</th><th>ED status</th><th>ED reliability</th><th>Reason</th></tr>
+        <tr><th>Case</th><th>Sweep</th><th>U</th><th>mu</th><th>beta</th><th>Status</th><th>Trusted</th><th>ED status</th><th>ED reliability</th><th>Reason</th></tr>
       </thead>
       <tbody>{rows}</tbody>
     </table>
@@ -1290,8 +1257,7 @@ def _result_case_rows(records: list[dict[str, Any]]) -> Iterable[str]:
             "<tr>"
             f"<td>{html.escape(record['case_name'])}</td>"
             f"<td>{html.escape(record['sweep'])}</td>"
-            f"<td>{record['U1']}</td>"
-            f"<td>{record['U2']}</td>"
+            f"<td>{record['U']}</td>"
             f"<td>{record['mu']}</td>"
             f"<td>{record['beta']}</td>"
             f"<td>{html.escape(record['status'])}</td>"

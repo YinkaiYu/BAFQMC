@@ -8,7 +8,6 @@ import tempfile
 import unittest
 
 from benchmarks.paper.analysis import block_stats, load_index, processed_cases
-from benchmarks.paper.manuscript import select_index
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "benchmarks/paper/data"
@@ -20,7 +19,7 @@ class ReproductionTests(unittest.TestCase):
             output = Path(temp) / "not-created"
             result = subprocess.run([sys.executable, str(ROOT / "reproduce.py"), "--plan", "--output", str(output)], check=True, capture_output=True, text=True)
             self.assertIn("Mode: full", result.stdout)
-            self.assertIn("Scope: main; 15 paper points.", result.stdout)
+            self.assertIn("Selected 15 paper benchmark points.", result.stdout)
             self.assertIn("11-20 hours", result.stdout)
             self.assertFalse(output.exists())
 
@@ -29,15 +28,12 @@ class ReproductionTests(unittest.TestCase):
             data = Path(temp) / "data"
             shutil.copytree(DATA, data, ignore=shutil.ignore_patterns("raw"))
             self.assertFalse(list(data.rglob("*.tar.gz")))
-            main_cases, main_blocks = processed_cases(select_index(load_index(data), scope="main"), data)
-            self.assertEqual(len(main_cases), 15)
-            self.assertEqual(len(main_blocks), 600)
-            self.assertEqual(sum(c["model"] == "number_conserving" for c in main_cases), 8)
-            self.assertEqual(sum(c["model"] == "pairing" for c in main_cases), 7)
-            self.assertEqual(sum(c["reference_kind"] == "exact_free_boson" for c in main_cases), 1)
             cases, blocks = processed_cases(load_index(data), data)
-            self.assertEqual(len(cases), 22)
-            self.assertEqual(len(blocks), 880)
+            self.assertEqual(len(cases), 15)
+            self.assertEqual(len(blocks), 600)
+            self.assertEqual(sum(c["model"] == "number_conserving" for c in cases), 8)
+            self.assertEqual(sum(c["model"] == "pairing" for c in cases), 7)
+            self.assertEqual(sum(c["reference_kind"] == "exact_free_boson" for c in cases), 1)
 
     def test_standard_error_uses_independent_blocks(self):
         mean, sem, blocks = block_stats(b"1\n3\n5\n7\n", columns=1, samples=4, block_size=2)

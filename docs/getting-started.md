@@ -62,7 +62,7 @@ python3 reproduce.py --output benchmarks/paper/output/paper-run
 
 The second command builds and runs BAFQMC, computes the ED references, then
 creates tables and figures from the new measurements. It includes all 15
-current manuscript benchmark points (Fig. 2): eight $`U`$-scan points and seven
+paper benchmark points (Fig. 2): eight $`U`$-scan points and seven
 $`\Delta`$-scan points. Each production point uses 100000 measurement bins and
 the input settings listed in the paper manifest.
 For the reference desktop, budget **11–20 hours**, **16 GiB RAM** with about
@@ -91,18 +91,17 @@ Completed stages are checked and reused. The interrupted stage is rerun from
 the manifest inputs. The root runner manages scratch automatically; use
 `--work-dir /path/to/empty/linux-scratch` to choose its location.
 
-To compute a selected part of the benchmark set:
+To compute a single row of Fig. 2:
 
 ```bash
-python3 reproduce.py --scope main --model number_conserving
-python3 reproduce.py --scope main --model pairing
-python3 reproduce.py --scope historical  # archived arXiv v1 U2<0 provenance only
+python3 reproduce.py --model number_conserving
+python3 reproduce.py --model pairing
 ```
 
-The standalone `python3 reproduce.py` command always computes the 15-point main
-manuscript campaign (`--scope main`) by default. `--mode plot` is available to
-inspect the stored processed data. A list of all stages and data conventions is
-in [the reproduction guide](../benchmarks/paper/README.md).
+The standalone `python3 reproduce.py` command always computes all 15 benchmark
+points by default. `--mode plot` is available to inspect the stored processed
+data. A list of all stages and data conventions is in
+[the reproduction guide](../benchmarks/paper/README.md).
 
 ## Start your own calculation
 

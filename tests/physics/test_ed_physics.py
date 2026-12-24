@@ -19,8 +19,7 @@ PARAMETERS = {
     "Lx": 2,
     "Ly": 1,
     "t": 1.0,
-    "U1": 1.0,
-    "U2": -0.1,
+    "U": 1.0,
     "mu": -5.0,
     "Delta": 0.2,
     "beta": 1.0,
@@ -60,12 +59,8 @@ def finite_fock_operators(parameters):
     pair_annihilator = np.zeros_like(total_number)
     double_occupation = np.zeros_like(total_number)
     for b, c in ((0, 2), (1, 3)):
-        total_local = numbers[b] + numbers[c]
-        relative_local = numbers[b] - numbers[c]
-        interaction += (
-            parameters["U1"] * (relative_local @ relative_local)
-            + parameters["U2"] * (total_local @ total_local)
-        )
+        diff_local = numbers[b] - numbers[c]
+        interaction += parameters["U"] * (diff_local @ diff_local)
         pair_annihilator += annihilators[b] @ annihilators[c]
         double_occupation += numbers[b] @ numbers[c] / 2.0
 

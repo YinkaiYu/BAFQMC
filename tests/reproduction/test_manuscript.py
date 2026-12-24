@@ -1,4 +1,4 @@
-"""Check that manuscript scopes preserve the published inputs and figure meaning."""
+"""Check that paper benchmark selection preserves inputs, seeds, and Fig. 2 layout."""
 import copy
 import csv
 import json
@@ -29,11 +29,10 @@ class ManuscriptTests(unittest.TestCase):
         groups = {}
         for case in self.index["cases"]:
             groups.setdefault(case["manuscript"]["benchmark"], []).append(case)
-        self.assertEqual(set(groups), {"repulsive_u", "pairing_delta", "historical_u2"})
+        self.assertEqual(set(groups), {"interaction_u", "pairing_delta"})
         expected = {
-            "repulsive_u": ([0, .25, .5, .75, 1, 1.25, 1.5, 2], "U", "U1", "main", "benchmark_combined", 0, "a-d", -3.5, 4),
+            "interaction_u": ([0, .25, .5, .75, 1, 1.25, 1.5, 2], "U", "U", "main", "benchmark_combined", 0, "a-d", -3.5, 4),
             "pairing_delta": ([0, .05, .1, .15, .2, .25, .3], "Delta", "Delta", "main", "benchmark_combined", 1, "e-h", -5, 4),
-            "historical_u2": ([-.6, -.5, -.4, -.3, -.2, -.1, 0], "U2", "U2", "historical", "benchmark_historical_u2", 0, "a-d", -7, 1),
         }
         for group, (grid, scan_parameter, solver_parameter, section, figure, row, panels, mu, beta) in expected.items():
             with self.subTest(benchmark=group):
@@ -46,36 +45,26 @@ class ManuscriptTests(unittest.TestCase):
                     self.assertEqual(mapping["scan_parameter"], scan_parameter)
                     self.assertEqual(mapping["solver_parameter"], solver_parameter)
                     self.assertEqual(case["x"], params[solver_parameter])
-                    if section == "main":
-                        self.assertEqual(params["U2"], 0)
-                        self.assertLess(params["mu"], -3 * params["t"] - abs(params.get("Delta", 0)))
-                    else:
-                        self.assertEqual(params["U1"], 1)
-                    if group == "repulsive_u":
-                        self.assertEqual(params["U2"], 0)
+                    self.assertGreaterEqual(params["U"], 0)
+                    self.assertLess(params["mu"], -3 * params["t"] - abs(params.get("Delta", 0)))
                     if group == "pairing_delta":
+                        self.assertEqual(params["U"], 1.0)
                         self.assertEqual((params["nmax"], params["ncut"]), (3, 4))
                     else:
                         self.assertEqual(params.get("Delta", 0), 0)
 
-    def test_main_and_historical_partition_the_archived_campaign(self):
-        all_cases = select_index(self.index, scope="all")["cases"]
-        main_default = select_index(self.index)["cases"]
-        main = select_index(self.index, scope="main")["cases"]
-        historical = select_index(self.index, scope="historical")["cases"]
-        self.assertEqual(main_default, main)
-        self.assertEqual((len(all_cases), len(main), len(historical)), (22, 15, 7))
-        self.assertEqual(case_keys(main) | case_keys(historical), case_keys(all_cases))
-        self.assertFalse(case_keys(main) & case_keys(historical))
-        self.assertEqual(len(select_index(self.index, models=("number_conserving",), scope="main")["cases"]), 8)
-        self.assertEqual(len(select_index(self.index, models=("pairing",), scope="main")["cases"]), 7)
-        with self.assertRaises(ValueError):
-            select_index(self.index, models=("pairing",), scope="historical")
+    def test_models_partition_the_15_point_benchmark_campaign(self):
+        all_cases = select_index(self.index)["cases"]
+        nc = select_index(self.index, models=("number_conserving",))["cases"]
+        paired = select_index(self.index, models=("pairing",))["cases"]
+        self.assertEqual((len(all_cases), len(nc), len(paired)), (15, 8, 7))
+        self.assertEqual(case_keys(nc) | case_keys(paired), case_keys(all_cases))
+        self.assertFalse(case_keys(nc) & case_keys(paired))
 
     def test_selection_preserves_source_inputs_seeds_and_numeric_records(self):
         original = json.loads((DATA / "index.json").read_text())
         before = copy.deepcopy(original)
-        selected = select_index(original, scope="main")
+        selected = select_index(original)
         source_by_key = {(case["model"], case["id"]): case for case in original["cases"]}
         for case in selected["cases"]:
             source = source_by_key[(case["model"], case["id"])]
@@ -84,47 +73,45 @@ class ManuscriptTests(unittest.TestCase):
                 seed_file = DATA / case["input_dir"] / "seeds.txt"
                 self.assertEqual(seed_file, DATA / source["input_dir"] / "seeds.txt")
                 self.assertEqual(len(seed_file.read_text().splitlines()), 128)
-        selected["cases"][0]["parameters"]["U2"] = 99
+        selected["cases"][0]["parameters"]["U"] = 99
         selected["cases"][0]["observables"]["density_total"]["dqmc"] = 99
         self.assertEqual(original, before)
 
-    def test_processed_blocks_follow_case_selection_within_each_solver(self):
-        for scope, count, block_count in (("main", 15, 600), ("historical", 7, 280), ("all", 22, 880)):
-            with self.subTest(scope=scope):
-                index = select_index(self.index, scope=scope)
-                cases, blocks = processed_cases(index, DATA)
+    def test_processed_blocks_follow_model_selection(self):
+        for models, count, block_count in (
+            (("number_conserving", "pairing"), 15, 600),
+            (("number_conserving",), 8, 320),
+            (("pairing",), 7, 280),
+        ):
+            with self.subTest(models=models):
+                index = select_index(self.index, models=models)
+                cases, blocks = processed_cases(index, DATA, models=models)
                 self.assertEqual((len(cases), len(blocks)), (count, block_count))
                 self.assertEqual({(block["model"], block["case"]) for block in blocks}, case_keys(cases))
 
-    def test_plan_validates_scope_before_creating_output(self):
+    def test_plan_reports_layout_without_creating_output(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "not-created"
             command = [sys.executable, str(ROOT / "reproduce.py"), "--plan", "--output", str(output)]
             default = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(default.returncode, 0, default.stderr)
             self.assertIn("Mode: full", default.stdout)
-            self.assertIn("Scope: main; 15 paper points.", default.stdout)
-            self.assertIn("U scan, 8 points -> benchmark_combined.pdf (a-d)", default.stdout)
-            self.assertIn("Delta scan, 7 points -> benchmark_combined.pdf (e-h)", default.stdout)
-            paired = subprocess.run(command + ["--scope", "main", "--model", "pairing"], capture_output=True, text=True)
+            self.assertIn("Selected 15 paper benchmark points.", default.stdout)
+            self.assertIn("U scan: 8 points -> benchmark_combined.pdf (a-d)", default.stdout)
+            self.assertIn("Delta scan: 7 points -> benchmark_combined.pdf (e-h)", default.stdout)
+            paired = subprocess.run(command + ["--model", "pairing"], capture_output=True, text=True)
             self.assertEqual(paired.returncode, 0, paired.stderr)
             self.assertIn("benchmark_combined_pairing.pdf (e-h)", paired.stdout)
-            historical = subprocess.run(command + ["--scope", "historical"], capture_output=True, text=True)
-            self.assertEqual(historical.returncode, 0, historical.stderr)
-            self.assertIn("historical", historical.stdout)
-            self.assertIn("7 points", historical.stdout)
-            invalid = subprocess.run(command + ["--scope", "historical", "--model", "pairing"], capture_output=True, text=True)
-            self.assertNotEqual(invalid.returncode, 0)
             self.assertFalse(output.exists())
 
-    def test_exported_tables_carry_the_current_manuscript_coordinates(self):
+    def test_exported_tables_carry_manuscript_coordinates(self):
         cases, blocks = processed_cases(self.index, DATA)
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             save_tables(cases, blocks, output)
             with (output / "observables.csv").open(newline="") as handle:
                 rows = list(csv.DictReader(handle))
-            self.assertEqual(len(rows), 88)
+            self.assertEqual(len(rows), 60)
             by_key = {(case["model"], case["id"]): case for case in cases}
             fields = ("benchmark", "section", "figure", "figure_row", "panels", "scan_parameter", "solver_parameter")
             for row in rows:

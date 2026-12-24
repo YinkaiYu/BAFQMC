@@ -1,7 +1,6 @@
-"""Main-text U and Delta benchmarks (Fig. 2) and optional historical U2 scan.
+"""Paper Fig. 2 benchmark grid: U scan (a-d) and Delta scan (e-h).
 
 All points and error bars come from the stored or freshly processed records.
-The main-text figure plots U (solver input U1, with U2 = 0) and Delta.
 """
 from __future__ import annotations
 
@@ -33,15 +32,11 @@ def plot_figures(cases: list[dict], output: Path) -> None:
         records.append(record)
 
     rows = []
-    for benchmark in ("repulsive_u", "pairing_delta", "historical_u2"):
+    for benchmark in ("interaction_u", "pairing_delta"):
         row = [c for c in records if c["manuscript"]["benchmark"] == benchmark]
         if row:
             rows.append((row[0]["manuscript"], row))
-    main_rows = [(description, row) for description, row in rows if description["section"] == "main"]
-    _draw(plt, output, main_rows, output_stem(records, "benchmark_combined"))
-    for description, row in rows:
-        if description["section"] == "historical":
-            _draw(plt, output, [(description, row)], description["figure"])
+    _draw(plt, output, rows, output_stem(records, "benchmark_combined"))
 
 
 def _draw(plt, output: Path, rows: list[tuple[dict, list[dict]]], stem: str) -> None:
@@ -61,7 +56,7 @@ def _draw(plt, output: Path, rows: list[tuple[dict, list[dict]]], stem: str) -> 
             top=0.970, wspace=0.24, hspace=0.18,
         )
         for row_index, (description, records) in enumerate(rows):
-            xlabel = {"U": r"$U$", "Delta": r"$\Delta$", "U2": r"$U_2$"}[description["scan_parameter"]]
+            xlabel = {"U": r"$U$", "Delta": r"$\Delta$"}[description["scan_parameter"]]
             for column, observable in enumerate(OBSERVABLES):
                 ax = axes[row_index, column]
                 plot_number._plot_observable_axis(ax, records, observable, plot_checkpoints=False)

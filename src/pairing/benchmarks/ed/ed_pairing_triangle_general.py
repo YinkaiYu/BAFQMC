@@ -78,7 +78,7 @@ OBSERVABLE_NORMALIZATION = {
     "same_flavor_pair": "per_site",
 }
 
-PARAMETER_KEYS = ("Lx", "Ly", "t", "U1", "U2", "mu", "Delta", "beta")
+PARAMETER_KEYS = ("Lx", "Ly", "t", "U", "mu", "Delta", "beta")
 DEFAULT_BASIS_CAP = 2000
 DENSE_EIGH_RSS_MATRIX_COPIES = 4.0
 DEFAULT_DENSE_MEMORY_CAP_GIB = 12.0
@@ -177,8 +177,7 @@ def normalize_params(params: dict[str, Any]) -> dict[str, Any]:
     normalized["Lx"] = int(params["Lx"])
     normalized["Ly"] = int(params["Ly"])
     normalized["t"] = float(params["t"])
-    normalized["U1"] = float(params["U1"])
-    normalized["U2"] = float(params["U2"])
+    normalized["U"] = float(params["U"])
     normalized["mu"] = float(params["mu"])
     normalized["Delta"] = float(params["Delta"])
     normalized["beta"] = float(params["beta"])
@@ -188,6 +187,8 @@ def normalize_params(params: dict[str, Any]) -> dict[str, Any]:
 
     if normalized["Lx"] <= 0 or normalized["Ly"] <= 0:
         raise ValueError("Lx and Ly must be positive")
+    if normalized["U"] < 0.0:
+        raise ValueError("U must be non-negative")
     if normalized["nmax"] < 0:
         raise ValueError("nmax must be non-negative")
     if normalized["ncut"] is not None and normalized["ncut"] < 0:
@@ -231,8 +232,7 @@ def _checked_hamiltonian(
 def build_hamiltonian(params: dict[str, Any], basis):
     nsite = int(params["Lx"]) * int(params["Ly"])
     t = float(params["t"])
-    u1 = float(params["U1"])
-    u2 = float(params["U2"])
+    u = float(params["U"])
     mu = float(params["mu"])
     delta = float(params["Delta"])
     bonds = triangular_bonds(int(params["Lx"]), int(params["Ly"]))
@@ -240,9 +240,9 @@ def build_hamiltonian(params: dict[str, Any], basis):
     hop_b = [[t, i, j] for i, j in bonds] + [[t, j, i] for i, j in bonds]
     hop_c = [[coef, i + nsite, j + nsite] for coef, i, j in hop_b]
     chem = [[-mu, i] for i in range(2 * nsite)]
-    self_int = [[u1 + u2, i, i] for i in range(2 * nsite)]
-    # Paper convention: U1 multiplies relative density and U2 total density.
-    cross_int = [[2.0 * (u2 - u1), i, i + nsite] for i in range(nsite)]
+    self_int = [[u, i, i] for i in range(2 * nsite)]
+    # Interaction term U (n_b - n_c)^2 = U (n_b^2 + n_c^2 - 2 n_b n_c), with U >= 0.
+    cross_int = [[-2.0 * u, i, i + nsite] for i in range(nsite)]
     pair_create = [[delta, i, i + nsite] for i in range(nsite)]
     pair_annihilate = [[delta, i, i + nsite] for i in range(nsite)]
     static = [
@@ -472,13 +472,11 @@ def observable_values(params: dict[str, Any], basis, evals: np.ndarray, evecs: n
     onsite_n2_up = avg(onsite_n2_operator(nsite, basis, "b"), "onsite_n2_up")
     onsite_n2_do = avg(onsite_n2_operator(nsite, basis, "c"), "onsite_n2_do")
     pair_equal = avg(pair_equal_operator(nsite, basis), "pair_equal")
-    u1 = float(params["U1"])
-    u2 = float(params["U2"])
+    u = float(params["U"])
     mu = float(params["mu"])
     delta = float(params["Delta"])
-    interaction_energy_total = (
-        (u1 + u2) * (onsite_n2_up + onsite_n2_do)
-        + 2.0 * (u2 - u1) * float(nsite) * double_occ
+    interaction_energy_total = u * (
+        onsite_n2_up + onsite_n2_do - 2.0 * float(nsite) * double_occ
     )
     pairing_total = delta * float(nsite) * pair_equal
     chemical_energy_total = -mu * total_ne

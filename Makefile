@@ -1,23 +1,22 @@
 PYTHON ?= python3
 PYTHON_ED ?= $(PYTHON)
-SCOPE ?= main
 MODEL ?= both
 .DEFAULT_GOAL := help
 .PHONY: help doctor plan reproduce build check physics numerics smoke docs
 
 help:
 	@echo 'Targets: doctor plan reproduce build check physics numerics smoke docs'
-	@echo 'reproduce runs the 15 current manuscript benchmark points (11-20 hours); SCOPE=main, historical, or all selects a group.'
+	@echo 'reproduce runs all 15 Fig. 2 benchmark points (11-20 hours); MODEL=both, number_conserving, or pairing selects a solver.'
 	@echo 'Set PYTHON and PYTHON_ED for separate analysis and QuSpin environments.'
 
 doctor:
 	$(PYTHON) scripts/doctor.py --python-ed "$(PYTHON_ED)"
 
 plan:
-	$(PYTHON) reproduce.py --plan --scope $(SCOPE) --model $(MODEL)
+	$(PYTHON) reproduce.py --plan --model $(MODEL)
 
 reproduce:
-	$(PYTHON) reproduce.py --scope $(SCOPE) --model $(MODEL) --python-ed "$(PYTHON_ED)"
+	$(PYTHON) reproduce.py --model $(MODEL) --python-ed "$(PYTHON_ED)"
 
 build:
 	$(MAKE) -C src/number_conserving build

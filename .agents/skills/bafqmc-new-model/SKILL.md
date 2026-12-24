@@ -53,7 +53,7 @@ Follow the actual code contracts:
   derivation remains valid. New HS operators may require new support/rank,
   field storage, channel scheduling, scalars and update formulas. The NC
   update is diagonal rank one; the paired update uses a diagonal four-sector
-  block at one site. Coupling sign currently selects the paired channel type.
+  block at one site.
 - Keep Hermitian hopping, symmetric bosonic pairing, full Nambu block
   conventions, physical energy, and new momentum/form-factor normalizations
   consistent. The NC interacting ED entry point currently restricts its

@@ -14,10 +14,8 @@ module OperatorHubbard_mod
     end type AccCounter
     
     type :: OperatorHubbard
-        ! For either channel alpha=sqrt(-2 U Delta tau).  U1>=0 therefore
-        ! produces the imaginary relative-density factor, while U2<=0
-        ! produces the real total-density factor.
-        complex(kind=8), private :: alpha ! = sqrt(-2U*Dtau)
+        ! Imaginary Hubbard-Stratonovich coupling alpha = i * sqrt(2 U Delta tau) for U >= 0.
+        complex(kind=8), private :: alpha
         complex(kind=8), private :: gaussian
         complex(kind=8), private :: expalpha
 
@@ -36,8 +34,8 @@ contains
     subroutine opU_set(this, U)
         class(OperatorHubbard), intent(inout) :: this
         real(kind=8), intent(in) :: U
+        if ( U < -Zero ) error stop "U must be non-negative"
         this%alpha = dcmplx( 0.d0, 0.d0 )
-        if ( U < -Zero ) this%alpha = dcmplx( sqrt(-2.d0 * U * Dtau), 0.d0 )
         if ( U >  Zero ) this%alpha = dcmplx( 0.d0, sqrt( 2.d0 * U * Dtau) )
         return
     end subroutine opU_set
@@ -45,7 +43,7 @@ contains
     subroutine opU_get_exp(this, phi, nflag)
         class(OperatorHubbard), intent(inout) :: this
         integer, intent(in) :: nflag ! +1 or -1; propagating direction
-        real(kind=8), intent(in) :: phi ! space-time field for U1 (relative) or U2 (total)
+        real(kind=8), intent(in) :: phi ! space-time auxiliary field
         this%gaussian = dcmplx( exp(-0.5d0 * phi * phi), 0.d0 )
         this%expalpha = exp( this%alpha * phi * nflag )
         return

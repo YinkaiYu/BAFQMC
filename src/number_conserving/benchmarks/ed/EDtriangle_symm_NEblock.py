@@ -134,7 +134,7 @@ def add_hopping_terms(
 
 
 def build_block(
-    lx: int, ly: int, t: float, u1: float, u2: float, ne_b: int, ne_c: int
+    lx: int, ly: int, t: float, u: float, ne_b: int, ne_c: int
 ) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
     lq = lx * ly
     states = fixed_number_basis(lq, ne_b, ne_c)
@@ -149,9 +149,8 @@ def build_block(
     for index, (b_config, c_config) in enumerate(states):
         b_array = np.asarray(b_config, dtype=float)
         c_array = np.asarray(c_config, dtype=float)
-        hamiltonian[index, index] = (u1 + u2) * np.sum(
-            b_array * b_array + c_array * c_array
-        ) + 2.0 * (u2 - u1) * np.sum(b_array * c_array)
+        diff = b_array - c_array
+        hamiltonian[index, index] = u * np.sum(diff * diff)
         double_occ[index] = np.sum(b_array * c_array) / float(lq)
         square_occ[index] = (
             0.5
@@ -176,8 +175,7 @@ def block_weighted_observables(
     lx: int,
     ly: int,
     t: float,
-    u1: float,
-    u2: float,
+    u: float,
     beta: float,
     mu: float,
     ne_b: int,
@@ -185,7 +183,7 @@ def block_weighted_observables(
 ) -> tuple[float, dict[str, float]]:
     ne = ne_b + ne_c
     hamiltonian, kinetic, diagonal_observables = build_block(
-        lx, ly, t, u1, u2, ne_b, ne_c
+        lx, ly, t, u, ne_b, ne_c
     )
     energies, vectors = np.linalg.eigh(hamiltonian)
     weights = np.exp(-(energies - mu * ne) * beta)
@@ -224,8 +222,9 @@ def grand_canonical_observables(params: dict[str, float]) -> dict[str, object]:
     lx = int(params["Lx"])
     ly = int(params["Ly"])
     t = float(params["t"])
-    u1 = float(params["U1"])
-    u2 = float(params["U2"])
+    u = float(params["U"])
+    if u < 0.0:
+        raise ValueError("U must be non-negative")
     beta = float(params["beta"])
     mu = float(params["mu"])
 
@@ -243,7 +242,7 @@ def grand_canonical_observables(params: dict[str, float]) -> dict[str, object]:
             ne_c = ne - ne_b
             logging.info("  NE_b = %s, NE_c = %s", ne_b, ne_c)
             partition, weighted = block_weighted_observables(
-                lx, ly, t, u1, u2, beta, mu, ne_b, ne_c
+                lx, ly, t, u, beta, mu, ne_b, ne_c
             )
             shell_partition += partition
             add_observable_sums(shell_weighted, weighted)
@@ -269,8 +268,7 @@ def grand_canonical_observables(params: dict[str, float]) -> dict[str, object]:
             "Lx": lx,
             "Ly": ly,
             "t": t,
-            "U1": u1,
-            "U2": u2,
+            "U": u,
             "beta": beta,
             "mu": mu,
         },
