@@ -81,8 +81,7 @@ The physical Hamiltonian is $`\hat H=\hat H_t+\hat H_U+\hat H_\Delta`$, where
 ```
 
 ```math
-\hat H_U=U_1\sum_i(\hat n_{b,i}-\hat n_{c,i})^2+
-U_2\sum_i(\hat n_{b,i}+\hat n_{c,i})^2,
+\hat H_U=U\sum_i(\hat n_{b,i}-\hat n_{c,i})^2,
 ```
 
 ```math
@@ -91,11 +90,13 @@ U_2\sum_i(\hat n_{b,i}+\hat n_{c,i})^2,
 ```
 
 The paired executable accepts real $`\Delta`$; the number-conserving solver
-has $`\Delta=0`$. The implemented model uses the two coefficients $`U_1`$ and
-$`U_2`$ directly, with values specified by each benchmark input file.
-Each nearest-neighbor bond in $`\hat H_t`$ is counted once, with both hopping
-directions shown explicitly. Define $`e_t=\langle\hat H_t\rangle/N_s`$,
-$`e_U=\langle\hat H_U\rangle/N_s`$, and $`e_\Delta=\langle\hat H_\Delta\rangle/N_s`$.
+has $`\Delta=0`$. In solver inputs (`paramC_sets.txt`), $`U`$ enters as
+`U1 = U` with `U2 = 0`; the executables also retain a legacy `U2` slot for
+$`U_2\sum_i(\hat n_{b,i}+\hat n_{c,i})^2`$ (set to zero in all current
+manuscript benchmarks). Each nearest-neighbor bond in $`\hat H_t`$ is counted
+once, with both hopping directions shown explicitly. Define
+$`e_t=\langle\hat H_t\rangle/N_s`$, $`e_U=\langle\hat H_U\rangle/N_s`$, and
+$`e_\Delta=\langle\hat H_\Delta\rangle/N_s`$.
 
 The paired implementation uses
 
@@ -121,7 +122,7 @@ e_\Delta&=\Delta P_{\mathrm{code}}=-\Delta P_{\mathrm{paper}}.
 | Output file | Definition |
 | --- | --- |
 | `kinetic` | $`e_t`$, including $`t`$ and both flavors |
-| `interaction_energy_density` | $`e_U=(U_1+U_2)(M_b+M_c)/N_s+2(U_2-U_1)D`$ |
+| `interaction_energy_density` | $`e_U=U[(M_b+M_c)/N_s-2D]`$ (general code form: $`(U_1+U_2)(M_b+M_c)/N_s+2(U_2-U_1)D`$) |
 | `pair_equal` (**paired only**) | $`P_{\mathrm{code}}`$; negate it for the paper's pair amplitude |
 | `pairing_energy_density` (**paired only**) | $`e_\Delta=\Delta P_{\mathrm{code}}`$ |
 | `energy_density` | $`e=\langle\hat H\rangle/N_s=e_t+e_U+e_\Delta`$ |

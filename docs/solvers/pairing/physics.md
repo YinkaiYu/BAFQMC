@@ -7,7 +7,7 @@ This solver implements finite-temperature grand-canonical DQMC for a two-flavor 
 
 ## Hamiltonian
 
-The paired solver uses the physical Hamiltonian
+In the revised manuscript (Eq. (6)), the benchmark Hamiltonian is
 
 ```math
 \begin{aligned}
@@ -16,33 +16,36 @@ The paired solver uses the physical Hamiltonian
 +\hat c_i^+\hat c_j+\hat c_j^+\hat c_i\right)\\
 &-\sum_i\left(\Delta\,\hat b_i^+\hat c_i^+
 +\Delta^*\,\hat b_i\hat c_i\right)
-+\sum_i\left[U_1(\hat n_{b,i}-\hat n_{c,i})^2
-+U_2(\hat n_{b,i}+\hat n_{c,i})^2\right],
++U\sum_i(\hat n_{b,i}-\hat n_{c,i})^2,
 \end{aligned}
 ```
 
 where $`\hat n_{b,i}=\hat b_i^+\hat b_i`$, $`\hat n_{c,i}=\hat c_i^+\hat c_i`$,
-$`t>0`$, $`U_1\ge0`$, and $`U_2\le0`$. The trace is grand canonical:
+$`t>0`$, and $`U\ge0`$. The trace is grand canonical:
 
 ```math
-Z=\mathrm{Tr}e^{-\beta\hat H_\mu},\qquad
+Z=\mathrm{Tr}\,e^{-\beta\hat H_\mu},\qquad
 \hat H_\mu=\hat H-\mu(\hat N_b+\hat N_c),\qquad
 \hat N_b=\sum_i\hat n_{b,i},\quad \hat N_c=\sum_i\hat n_{c,i}.
 ```
 
-The paired benchmark sets $`U_1=1`$ and $`U_2=0`$,
+The paired benchmark sets $`U=1`$ (solver inputs `U1 = 1, U2 = 0`),
 $`\mu=-5`$, $`\beta=4`$, and $`\Delta=0,0.05,\ldots,0.30`$; its four observables
-form panels (e–h) of the combined benchmark figure. The code reads $`U_1`$,
-$`U_2`$, $`\mu`$, and a real $`\Delta`$ from `paramC_sets.txt`; $`t`$ is `RT=1` in
-`src/calc_basic.f90`. Both BAFQMC and ED use these same input coefficients.
-For arbitrary allowed channels, the interaction is equivalently
+form panels (e–h) of Main Fig. 2. The code reads `U1`, `U2`, `mu`, and real
+`RDelta` from `paramC_sets.txt`; $`t`$ is `RT=1` in `src/calc_basic.f90`. For
+backward compatibility, the executable retains a legacy `U2 <= 0` slot
+multiplying $`(\hat n_{b,i}+\hat n_{c,i})^2`$, giving the general code
+interaction
 
 ```math
 (U_1+U_2)(\hat n_{b,i}^2+\hat n_{c,i}^2)
-+2(U_2-U_1)\hat n_{b,i}\hat n_{c,i}.
++2(U_2-U_1)\hat n_{b,i}\hat n_{c,i}
 ```
 
-on each site, as used in the ED construction and energy estimator.
+on each site. By Theorem 1 of the manuscript, $`U_2<0`$ violates trace
+convergence at large auxiliary fields, so all convergent simulations and
+current benchmarks set `U2 = 0`. Both BAFQMC and ED use the same input
+coefficients.
 
 ### Manuscript notation and pair phase
 
@@ -84,11 +87,14 @@ e_\Delta=-\Delta P_{\rm paper}=\Delta\,\texttt{pair\_equal}.
 The total pair energy is $`E_\Delta=N_s e_\Delta`$. The physical energy excludes
 $`-\mu(\hat N_b+\hat N_c)`$ throughout both implementations.
 
-For this $`U_2=0`$ model, the condition $`\mu<-3t-|\Delta|`$ guarantees a finite
-trace for every real auxiliary-field configuration, as proved in the SM
-subsection "Convergence throughout the auxiliary-field domain". All seven
-paired benchmark points satisfy it. Only the relative-density HS field is
-coupled to the bosons, so the total-density normal-ordering factor is inactive.
+With $`U\ge0`$ (`U1 = U, U2 = 0`) and $`\mu<-3t-|\Delta|`$, all free Bogoliubov
+excitation energies are strictly positive, so Theorem 1 guarantees a finite
+bosonic trace for every real auxiliary-field configuration, and Theorem 2 (with
+the antiunitary TRS $`\Theta=e^{-\mathrm i\theta}\sigma_x\mathcal{K}`$,
+$`\Theta^2=+I`$) guarantees strictly positive weights across all seven paired
+benchmark points (Sec. IV–V and Sec. VII of the SM). Because only the
+$`U(\hat n_{b,i}-\hat n_{c,i})^2`$ field is coupled to the bosons, the Nambu
+normal-ordering scalar shift vanishes identically.
 
 ## Triangular Lattice Vectors And Bonds
 
@@ -143,31 +149,24 @@ current hopping sign convention.
 
 ## Continuous Hubbard-Stratonovich Fields
 
-The Trotter step uses two continuous Gaussian fields $`\varphi_{i,\tau}`$ and
-$`\phi_{i,\tau}`$. For the intended signs $`U_1\ge0`$ and $`U_2\le0`$,
+For the convergent $`U\ge0`$ interaction (`U1 = U, U2 = 0`), the continuous
+Gaussian HS identity on each site and imaginary-time slice is
 
 ```math
-e^{-\Delta\tau U_2(n_b+n_c)^2}
-\propto \int d\phi\, e^{-\phi^2/2}
-e^{\alpha_2\phi(n_b+n_c)},
-\qquad
-\alpha_2=\sqrt{-2U_2\Delta\tau},
-```
-
-```math
-e^{-\Delta\tau U_1(n_b-n_c)^2}
-\propto \int d\varphi\, e^{-\varphi^2/2}
-e^{i\alpha_1\varphi(n_b-n_c)},
-\qquad
-\alpha_1=\sqrt{2U_1\Delta\tau}.
+e^{-\Delta\tau U(n_b-n_c)^2}
+=\int\frac{d\varphi}{\sqrt{2\pi}}\,e^{-\varphi^2/2}
+e^{\mathrm i\sqrt{2\Delta\tau U}\,\varphi(n_b-n_c)}.
 ```
 
 The auxiliary fields live on spatial sites, not Nambu sectors:
-`Conf%phi_list(ns, i_site, ntau)`, where `ns=1` is the relative-density
-$`U_1`$ channel and `ns=2` is the total-density $`U_2`$ channel. The paper
-defines both $`\alpha_1`$ and $`\alpha_2`$ as real; the relative channel stores
-the complex coefficient $`i\alpha_1`$ in `OperatorHubbard%alpha`. At zero
-coupling the corresponding coefficient and channel flag are cleared.
+`Conf%phi_list(ns, i_site, ntau)`. Slot `ns=1` stores this $`U_1 = U`$ channel
+with complex coefficient $`\mathrm i\sqrt{2\Delta\tau U_1}`$ in
+`OperatorHubbard%alpha`. Slot `ns=2` is a legacy slot retained for the
+non-positive $`U_2`$ channel
+$`e^{-\Delta\tau U_2(n_b+n_c)^2}\propto\int d\phi\,e^{-\phi^2/2}e^{\alpha_2\phi(n_b+n_c)}`$
+with $`\alpha_2=\sqrt{-2\Delta\tau U_2}`$ (inactive when `U2 = 0`, as required
+by Theorem 1 for trace convergence). At zero coupling the corresponding
+coefficient and channel flag are cleared.
 
 ## Nambu Basis Convention
 
@@ -241,18 +240,17 @@ $`\exp(\mp\Delta\tau A)`$.
 ## HS Constant In The Nambu Convention
 
 Let $`\lambda_1`$ and $`\lambda_2`$ denote the actual complex coefficients
-that multiply the normal-ordered relative- and total-density channels on one
+that multiply the normal-ordered `U1` and legacy `U2` channels on one
 space-time site:
 
 ```math
-\lambda_1=i\alpha_1\varphi,\qquad
+\lambda_1=\mathrm i\sqrt{2\Delta\tau U_1}\,\varphi,\qquad
 \lambda_2=\alpha_2\phi,\qquad
-\alpha_2=\sqrt{-2U_2\Delta\tau}.
+\alpha_2=\sqrt{-2\Delta\tau U_2}.
 ```
 
-In the Fortran code, `OperatorHubbard%alpha` stores $`i\alpha_1`$ for the
-relative channel and $`\alpha_2`$ for the total channel. The HS density term
-satisfies
+In the Fortran code, `OperatorHubbard%alpha` stores $`\mathrm i\sqrt{2\Delta\tau U_1}`$
+for `ns=1` and $`\alpha_2`$ for `ns=2`. The HS density term satisfies
 
 ```math
 \lambda_2(b^+ b+c^+ c)
@@ -269,9 +267,11 @@ satisfies
 -\lambda_2 .
 ```
 
-The final $`-\lambda_2`$ is the bosonic commutator c-number. It does not appear
-as a matrix element in the Nambu propagator, but it must appear in the sampling
-weight. Therefore a local total-density $`U_2`$ update contributes
+The final $`-\lambda_2`$ is the bosonic commutator c-number. For the convergent
+$`U_2=0`$ benchmark channel ($`\lambda_2=0`$), this scalar shift vanishes
+identically (`ratio_constant = 1`) because the two flavor coefficients
+$`\pm\lambda_1`$ sum to zero. When the legacy `CHANNEL_TOTAL` (`ns=2`,
+$`U_2<0`$) slot is active, a local update contributes
 
 ```math
 \frac{e^{-\alpha_2\phi'}}{e^{-\alpha_2\phi}}
@@ -279,9 +279,8 @@ weight. Therefore a local total-density $`U_2`$ update contributes
 \exp[-\alpha_2(\phi'-\phi)]
 ```
 
-to `ratio_constant`. In `src/operator_Hubbard.f90` this is implemented as
-`expalpha_old / expalpha_new` for `CHANNEL_TOTAL`. The relative-density $`U_1`$
-channel has no scalar c-number because its two flavor coefficients sum to zero.
+to `ratio_constant`, implemented in `src/operator_Hubbard.f90` as
+`expalpha_old / expalpha_new`.
 
 ## Green Matrix And Local Determinant Factor
 
@@ -313,13 +312,10 @@ p(\phi\to\phi')=
 \right|\right],
 ```
 
-where
+where `ratio_constant = 1` for the convergent $`U_1 = U`$ channel (and
+$`e^{-\alpha_2(\phi'-\phi)}`$ if the legacy `U2` slot is active), and
 
 ```math
-\texttt{ratio\_constant}
-=
-\frac{e^{-\alpha_1\phi_1'}}{e^{-\alpha_1\phi_1}},
-\qquad
 \texttt{ratio\_gaussian}
 =
 \frac{e^{-\phi'^2/2}}{e^{-\phi^2/2}}.

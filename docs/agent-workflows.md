@@ -36,20 +36,22 @@ triangular-lattice blueprint. These requests can be copied directly to an agent:
 
 ```text
 Read AGENTS.md and use bafqmc-new-model. Implement real anisotropic triangular
-hopping with independent t1, t2, t3 and the current two onsite interactions.
-Retain the isotropic model as an example. Derive the symmetry and trace
-conditions, update solver inputs, ED and energy estimators, and verify the new
-model using an independent free spectrum, fixed-field products and a small
-interacting calculation. Provide runnable commands and measured cost.
+hopping with independent t1, t2, t3 and the onsite interaction U(n_b - n_c)^2.
+Retain the isotropic model as an example. Verify trace convergence (Theorem 1)
+and TRS protection (Theorem 2), update solver inputs, ED and energy estimators,
+and verify the new model using an independent free spectrum, fixed-field
+products and a small interacting calculation. Provide runnable commands and
+measured cost.
 ```
 
 ```text
-Use bafqmc-new-model to implement the two-flavor relative-density interaction
-U (n_b - n_c)^2 on a kagome lattice with equal positive real nearest-neighbor
-hopping for both flavors and no pairing. Define the three sublattices and
-physical site count explicitly. Establish the decoupled sign protection,
-implement matching BAFQMC and finite-Fock ED, and deliver a small validated
-example with documented observables and computing resources.
+Use bafqmc-new-model to implement the two-flavor interaction
+U (n_b - n_c)^2 (U >= 0) on a kagome lattice with equal positive real
+nearest-neighbor hopping for both flavors and no pairing. Define the three
+sublattices and physical site count explicitly. Verify trace convergence
+(Theorem 1) and TRS protection (Theorem 2), implement matching BAFQMC and
+finite-Fock ED, and deliver a small validated example with documented
+observables and computing resources.
 ```
 
 The user can replace these model definitions with their own. Specify the
@@ -76,8 +78,10 @@ When the user has asked for the full reproduction, carry out the calculation:
 python3 reproduce.py --output benchmarks/paper/output/paper-run
 ```
 
-The default includes all 22 production points, freshly generated references,
-statistical processing, and figures. Preserve the sampling and ED settings listed by the selected manifest. If execution is interrupted, continue with:
+The default (`--scope main`) includes all 15 current manuscript Fig. 2
+production points, freshly generated references, statistical processing, and
+`benchmark_combined.pdf`. Preserve the sampling and ED settings listed by the
+selected manifest. If execution is interrupted, continue with:
 
 ```bash
 python3 reproduce.py --output benchmarks/paper/output/paper-run --resume
@@ -86,7 +90,7 @@ python3 reproduce.py --output benchmarks/paper/output/paper-run --resume
 Use the same scope, model selection, interpreter, and numerical-library
 thread setting. Completed stages are verified before reuse; partial stages
 restart from the initial inputs. Inspect `progress.json`, `observables.csv`,
-and both generated figures before reporting completion.
+and `figures/benchmark_combined.pdf` before reporting completion.
 
 ## Prepare a number-conserving research point
 
@@ -157,8 +161,9 @@ mkdir -p runs/custom-pairing
 cp src/pairing/benchmarks/campaigns/triangle_pairing_pipeline_smoke.json runs/custom-pairing/manifest.json
 ```
 
-Edit `parameters` for `Lx`, `Ly`, `U1`, `U2`, `mu`, and `beta`; edit `deltas`
-for the scan. The current hopping remains `t=1`. `dqmc_defaults` contains
+Edit `parameters` for `Lx`, `Ly`, `U1` (set to $`U\ge0`$), `U2` (keep `0` for
+convergent BAFQMC), `mu`, and `beta`; edit `deltas` for the scan. The current
+hopping remains `t=1`. `dqmc_defaults` contains
 `dtau`, measurement bins, warmup, proposal widths, and blocking; `ed_defaults`
 contains `nmax` and `ncut`. Set `analysis_defaults.block_size` consistently
 with the desired analysis. The copied example starts at eight bins with a

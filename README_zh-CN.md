@@ -18,12 +18,12 @@
 </div>
 
 世界线和随机级数展开方法围绕局域矩阵元正性构造无符号采样。
-**BAFQMC 通过 Hubbard–Stratonovich 解耦后的全局对称性，建立玻色体系蒙特卡洛权重的非负性。**
-反射正性（RP）与时间反演对称性（TRS）由此打开新的可计算区域：
-受这些对称性保护的阻挫玻色体系。
+**BAFQMC 通过 Hubbard–Stratonovich 解耦后的全局对称性，建立玻色体系蒙特卡洛权重的正定性。**
+当相互作用分解为正系数的单体算符平方通道（这也是所有辅助场构型下玻色求迹收敛的充要条件）时，
+时间反演对称性（TRS，$`\Theta^2=\pm I`$）即可保证权重严格为正，由此将阻挫玻色体系纳入无偏 QMC 的可计算范围。
 
 <p align="center">
-  <img src="docs/assets/territory.svg" alt="无符号玻色量子蒙特卡洛示意图：BAFQMC 覆盖满足 TRS/RP 判据的阻挫区域，WLQMC/SSE 覆盖非阻挫区域；左上方的阻挫且对称区域是新的无符号区域。" width="760">
+  <img src="docs/assets/territory.svg" alt="无符号玻色量子蒙特卡洛示意图：BAFQMC 覆盖满足 TRS 判据的阻挫区域，WLQMC/SSE 覆盖非阻挫区域；左上方的阻挫且对称区域是新的无符号区域。" width="760">
 </p>
 
 这个仓库提供这一构造的完整实现：三角晶格双组分玻色体系的有限温求解器，
@@ -33,7 +33,7 @@
 ## 可以模拟什么？
 
 现有求解器计算**周期边界三角晶格上双组分玻色体系**的有限温性质。
-哈密顿量采用论文中的记号：
+基准哈密顿量采用论文中的记号：
 
 ```math
 \begin{aligned}
@@ -41,19 +41,20 @@
 \left(\hat b_i^+\hat b_j+\hat b_j^+\hat b_i
 +\hat c_i^+\hat c_j+\hat c_j^+\hat c_i\right)\\
 &-\sum_i\left(\Delta\,\hat b_i^+\hat c_i^+
-+\Delta^*\,\hat b_i\hat c_i\right)\\
-+\sum_i\left[U_1\left(\hat n_{b,i}-\hat n_{c,i}\right)^2
-+U_2\left(\hat n_{b,i}+\hat n_{c,i}\right)^2\right].
++\Delta^*\,\hat b_i\hat c_i\right)
++U\sum_i\left(\hat n_{b,i}-\hat n_{c,i}\right)^2.
 \end{aligned}
 ```
 
-其中 $`U_1\geq0`$ 是排斥的相对密度耦合，$`U_2\leq0`$ 是吸引的总密度耦合。
-这里 $`\hat n_{b,i}=\hat b_i^+\hat b_i`$、
+其中 $`U\geq0`$ 是 Hubbard 相互作用强度，$`\hat n_{b,i}=\hat b_i^+\hat b_i`$、
 $`\hat n_{c,i}=\hat c_i^+\hat c_i`$。
-模拟采用巨正则系综 $`Z=\mathrm{Tr}e^{-\beta(\hat H-\mu\hat N)}`$，
+模拟采用巨正则系综 $`Z=\mathrm{Tr}\,e^{-\beta(\hat H-\mu\hat N)}`$，
 其中 $`\hat N=\sum_i(\hat n_{b,i}+\hat n_{c,i})`$。
 **正跃迁 $`t=1`$ 对应阻挫情形。** 粒子数守恒求解器取 $`\Delta=0`$；
-Nambu 求解器支持实数在位配对。
+Nambu 求解器支持实数在位配对。在 $`\mu<-3t-|\Delta|`$ 与 $`U\geq0`$ 下，
+每个辅助场构型均具有有限的玻色求迹（定理 1），且统一的 antiunitary TRS
+$`\Theta=e^{-\mathrm{i}\theta}\sigma_x\mathcal{K}`$（$`\Theta^2=+I`$）
+同时保证 $`\Delta=0`$ 与 $`\Delta\neq0`$ 的权重严格为正（定理 2）。
 
 晶格包含 $`N_s=L_xL_y`$ 个格点，原胞基矢为
 
@@ -66,10 +67,10 @@ Nambu 求解器支持实数在位配对。
 三个方向，包含反向跃迁与周期镜像。Benchmark 使用 $`3\times3`$ 晶格，
 测量 $`\rho`$、$`-E`$、$`S_{\mathrm{SF}}(K)`$ 和 $`S_{\mathrm{DW}}(K)`$。
 
-两个通道可以独立设置：取 $`U_2=0`$ 得到只含相对密度通道的情形；固定 $`U_1=1`$ 并改变吸引性的 $`U_2\le0`$ 可研究总密度通道。
-输入的配对强度就是论文中的实数 $`\Delta`$；代码采用等价的算符相位
-$`c_{\mathrm{code}}=-c_{\mathrm{paper}}`$。[模型、晶格与参数指南](docs/algorithm.md)
-说明统计系综和参考计算。
+在求解器输入文件（`paramC_sets.txt`）中，$`U`$ 对应 `U1 = U` 且 `U2 = 0`
+（第二个输入槽 `U2` 仅出于向后兼容与历史 arXiv v1 溯源目的保留）。输入的配对强度就是论文中的实数
+$`\Delta`$；代码采用等价的算符相位 $`c_{\mathrm{code}}=-c_{\mathrm{paper}}`$。
+[模型、晶格与参数指南](docs/algorithm.md)说明统计系综、HS 解耦和参考计算。
 
 **想研究其他模型？** [模型扩展指南](docs/model-development.md)和专用 Agent 技能
 覆盖晶格、跃迁、相互作用与配对项的扩展，以及配套 ED 和物理测试。
@@ -86,17 +87,17 @@ $`c_{\mathrm{code}}=-c_{\mathrm{paper}}`$。[模型、晶格与参数指南](doc
 
 ```text
 获取 https://github.com/YinkaiYu/BAFQMC，使用论文参数和种子完整复现所有 benchmark，
-将新结果保存在独立目录中，完成后给我看两张图。
+将新结果保存在独立目录中，完成后给我看最终 benchmark 图。
 ```
 
 ```text
-我想研究 U1 = 1、U2 = 0、beta = 4、mu = -5 时，三角晶格模型随配对强度的变化。
+我想研究 U = 1、beta = 4、mu = -5 时，三角晶格模型随配对强度 Delta 的变化。
 请准备独立的扫描任务，先用 ED 检查一个小规模算例，并在正式计算前说明资源需求。
 ```
 
 ```text
-将当前双通道模型推广到最近邻 kagome 晶格，取 t = 1、U1 = 1、U2 = 0、Delta = 0、
-beta = 4、mu = -5。请阅读新模型开发技能，推导 HS 对称性，实现晶格、
+将当前三角晶格模型推广到最近邻 kagome 晶格，取 t = 1、U = 1、Delta = 0、
+beta = 4、mu = -5。请阅读新模型开发技能，验证求迹收敛条件与 TRS 保护，实现晶格、
 对应的 ED 和观测量，先完成小体系验证，并在正式计算前说明资源需求。
 ```
 
@@ -115,9 +116,9 @@ beta = 4、mu = -5。请阅读新模型开发技能，推导 HS 对称性，实�
 python3 reproduce.py
 ```
 
-这一条命令会编译求解器，为**全部 22 个 benchmark 点**重新运行 BAFQMC 和 ED，
-处理新产生的测量数据，并生成两张图。
-在现代桌面 CPU 上，请预留约 **12–24 小时**、**16 GiB 内存**和 **8 GiB 可用磁盘空间**。
+这一条命令会编译求解器，为论文图 2 的**全部 15 个 benchmark 点**（8 个 $`U`$ 扫描点与
+7 个 $`\Delta`$ 扫描点）重新运行 BAFQMC 和 ED，处理新产生的测量数据，并生成 `benchmark_combined.pdf`。
+在现代桌面 CPU 上，请预留约 **11–20 小时**、**16 GiB 内存**和 **8 GiB 可用磁盘空间**。
 默认使用一个 MPI 进程、一个数值库线程，按顺序计算各参数点。
 [资源指南](benchmarks/paper/RESOURCES.md)给出了实测时间和中断后的续跑方法。
 

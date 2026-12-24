@@ -18,12 +18,19 @@ and a runnable example. Resolve genuinely missing physical choices; make
 routine implementation decisions independently. Do not substitute another
 Hamiltonian or create an approval stage merely because the work changes a model.
 
-Before encoding a new term, derive its quadratic/HS factors, normal-ordering
-shifts and scalar weight. Establish the relevant sign-protection conditions
-for every independent auxiliary-field configuration. State the physical
-thermal-trace regime separately. Use the existing conjugate-sector shortcut
-only where the new factors actually satisfy that relation; a paired extension
-must also establish its Nambu representation and determinant-root branch.
+Before encoding a new term, decompose the interaction into squared Hermitian
+one-body channels $\sum_\gamma g_\gamma \hat O_\gamma^2$, and derive its HS
+factors, normal-ordering shifts, and scalar weights. Verify **Theorem 1**
+($g_\gamma > 0$ for every channel together with strictly positive free
+excitation energies of $\hat H_0$) so that the bosonic trace is finite across
+all auxiliary-field configurations (avoiding determinant poles). Then verify
+**Theorem 2** (a shared antiunitary TRS $\Theta$ with $\Theta^2 = \pm I$ across
+every decoupled slice, or equivalently the contraction-semigroup criterion of
+Theorem S1 in SM Sec. VI) to guarantee strictly positive weights without
+requiring Kramers degeneracy or multiple symmetries. Use the existing
+conjugate-sector shortcut only where the new factors actually satisfy
+$\mathcal B_c(\phi)=\overline{\mathcal B_b(\phi)}$; a paired extension must
+also establish its Nambu representation and determinant-root branch.
 In particular, equal complex hopping with the same flux in both flavors
 generally does not give the required conjugate factors. Opposite flavor fluxes
 would define a different Hamiltonian; implement and assess the requested one.

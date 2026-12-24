@@ -89,11 +89,12 @@ Each case has `paramC_sets.txt`, `confin.txt`, `seeds.txt`, and ED
 The portable `run_paper.py` interface also accepts custom case manifests;
 see [the solver guide](../README.md) for its schema and stage commands.
 
-The relative-density interaction is `U1`; the relative-density scan uses
-`U1=U` with `U2=0`. Both interaction channels remain available for new
-calculations. For triangular hopping `t=1`, the single-particle minimum
-is -3, so the noninteracting grand-canonical reference requires `mu < -3`.
-Attractive `U2` scans use the stated finite-occupation reference prescription.
+The benchmark interaction $`U(\hat n_{b,i}-\hat n_{c,i})^2`$ enters as `U1=U`
+with `U2=0`. By Theorem 1 of the manuscript, `U1 >= 0` with `U2 = 0` and
+`mu < -3*t` ensures a finite bosonic trace across all auxiliary-field
+configurations (the legacy `U2 <= 0` slot remains in the executable for
+backward compatibility and historical arXiv-v1 provenance only; `U2 < 0`
+violates Theorem 1).
 
 For lattice dimensions divisible by three, `K=(4*pi/3,0)` has code index
 `(2*Lx/3+1,Ly/3+1)`, consistent with

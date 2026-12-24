@@ -1,43 +1,45 @@
 # Benchmark reproduction
 
-The default `python3 reproduce.py` reruns all 22 BAFQMC/reference calculations,
-processes the new measurements, and draws the paper benchmark figures.
-See [RESOURCES.md](RESOURCES.md) for the 12–24 hour production budget, memory,
-scratch storage, and continuation commands. The optional `--mode plot` redraws
-the small stored dataset. Both paths draw the combined relative-density and
-the separate attractive total-density benchmark.
+The default `python3 reproduce.py` reruns the **15 current manuscript
+benchmark points** (Main Fig. 2), processes the new measurements, and draws
+`figures/benchmark_combined.pdf`. See [RESOURCES.md](RESOURCES.md) for the
+11–20 hour production budget, memory, scratch storage, and continuation
+commands. The optional `--mode plot` redraws the small stored dataset. Seven
+attractive-`U2` points from arXiv v1 are retained solely under the opt-in
+`--scope historical` flag for archival provenance and are excluded from the
+current manuscript.
 
 ## Data and reference conventions
 
 | Figure / row | Varying parameter | Fixed parameters | Reference |
 |---|---|---|---|
-| Main Fig. 2(a–d) | U1 = 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2 | U2 = 0, mu = -3.5, beta = 4 | Particle-shell ED; analytic free-boson reference at U1 = 0 |
-| Main Fig. 2(e–h) | Delta = 0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3 | U1 = 1, U2 = 0, mu = -5, beta = 4 | Dense ED with nmax = 3 and ncut = 4 |
-| Total-density figure (a–d) | U2 = -0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0 | U1 = 1, mu = -7, beta = 1 | Low-density finite-occupation-window reference for U2 < 0 |
+| Main Fig. 2(a–d) | U = 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2 | Delta = 0, mu = -3.5, beta = 4 | Particle-shell ED; analytic free-boson reference at U = 0 |
+| Main Fig. 2(e–h) | Delta = 0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3 | U = 1, mu = -5, beta = 4 | Dense ED with nmax = 3 and ncut = 4 |
+| Historical arXiv-v1 scan (opt-in only) | U2 = -0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0 | U1 = 1, mu = -7, beta = 1 | Low-density finite-occupation-window reference for U2 < 0 |
 
-All inputs, ED records, processed tables, and plot metadata use the manuscript
-notation directly: `U1` is the repulsive relative-density coefficient and `U2`
-is the attractive total-density coefficient.
+In the solver input files (`paramC_sets.txt`) and ED JSON records, the paper's
+interaction strength `U` enters as `U1 = U` with `U2 = 0`. By Theorem 1 of the
+revised manuscript, positive squared-channel couplings (`g_gamma > 0`, here
+`U >= 0` and `U2 = 0`) are necessary and sufficient for finite bosonic traces
+across all auxiliary-field configurations. Every current manuscript point
+satisfies `mu < -3*t - abs(Delta)` and `U2 = 0`, guaranteeing both a finite
+trace (Theorem 1) and strictly positive weights via the shared antiunitary TRS
+`Theta = exp(-i*theta)*sigma_x*K` (Theorem 2). By contrast, `U2 < 0` violates
+Theorem 1 (its continuous-HS trace diverges at large auxiliary fields), so the
+seven `U2 < 0` points from arXiv v1 are excluded from the current manuscript
+and preserved only for historical provenance.
 
-
-`--scope combined` selects the 15 relative-density and pairing points, and
-`--scope total_density` selects the seven total-density points. The default
-`--scope all` includes both. Scope and solver selection are independent:
+`--scope main` is the default and selects the 15 points in Main Fig. 2.
+`--scope historical` selects the seven archived arXiv-v1 `U2 < 0` points;
+`--scope all` includes both sets. Scope and solver selection are independent:
 
 | Selection | Points | Scan |
 |---|---|---|
-| `--scope combined` | 15 | U1 and Delta |
-| `--scope combined --model number_conserving` | 8 | U1 |
-| `--scope combined --model pairing` | 7 | Delta |
-| `--scope total_density` | 7 | U2 |
-| `--model number_conserving` | 15 | U1 and U2 |
-
-The `U2=0` benchmark points satisfy `mu < -3*t - abs(Delta)` at every plotted point.
-As proved in the study's convergence subsection "Convergence throughout the auxiliary-field
-domain", its quadratic propagation and unitary relative-density HS factors
-give a finite trace throughout the auxiliary-field domain. This result applies
-to the `U2=0` scan; the `U2<0` scan uses the finite-occupation references
-encoded in its data records.
+| `--scope main` (default) | 15 | U and Delta (Main Fig. 2) |
+| `--scope main --model number_conserving` | 8 | U (Fig. 2a–d) |
+| `--scope main --model pairing` | 7 | Delta (Fig. 2e–h) |
+| `--scope historical` | 7 | Historical arXiv-v1 U2 |
+| `--scope all` | 22 | Main Fig. 2 + historical U2 |
 
 The pairing implementation writes the real pair term with a positive input
 coefficient, whereas the manuscript writes it as `-Delta (b^+ c^+ + b c)`.
@@ -60,28 +62,26 @@ use their real parts and show the physical total energy as -E = -9 e, with the
 energy standard error multiplied by 9. The chemical-potential term is excluded
 from E. No statistical acceptance criterion removes points during reproduction.
 
-The attractive-U2 reference uses the low-density occupation
-window: six completed particle shells, with a configured maximum of eight.
-This is the finite-window comparison encoded by `low_density_cutoff_accepted`
-in the ED records. The U1 = 0 reference in the relative-density interaction scan is
-computed analytically; all other reference values are read from the stored ED
-results.
+The `U = 0` reference in the interaction scan is computed analytically from the
+free Bose distribution; all other main-text reference values are read from the
+stored ED results. The historical negative-`U2` provenance records retain their
+original six-shell low-density occupation window (`low_density_cutoff_accepted`).
 
 ## Layout
 
 ```text
-data/index.json                  selected cases, parameters, plotted values, and metadata
+data/index.json                  archived cases, parameters, plotted values, and metadata
 data/observables.csv             compact processed means, SEM, and ED values
 data/block_means.csv             ten block means per case and observable
 data/<model>/manifest.json       executable paper campaign
 data/<model>/inputs/<case>/      exact initial input files and ED parameters
 data/<model>/ed/<case>.json      compact ED reference results
 data/<model>/raw/<case>.tar.gz   optional local raw chains, ignored by Git
-analysis.py                     raw-data statistics, references, tables, plot dispatch
-plot_manuscript.py               relative-density/pairing grid and total-density scan
-plot_number.py                  2 x 4 number-conserving layout
-plot_pairing.py                 1 x 4 paired layout
-plot_style.py                   shared figure style
+analysis.py                      raw-data statistics, references, tables, plot dispatch
+plot_manuscript.py               Main Fig. 2 U/Delta grid and optional historical U2 plot
+plot_number.py                   2 x 4 number-conserving layout helper
+plot_pairing.py                  1 x 4 paired layout helper
+plot_style.py                    shared figure style
 ```
 
 The tracked data package is approximately 250 kB. Large raw measurement files
@@ -93,28 +93,28 @@ ED parameters, and reconstruction of the plotted means and SEM without making
 figures. `--mode raw` reconstructs the statistics from optional local raw
 chains when they are present locally.
 
-The current outputs are `figures/benchmark_combined.pdf` (two rows) and
-`figures/benchmark_total_density.pdf` (one row), with PNG previews alongside them.
-Only the figures and rows covered by the selected scope and solver are drawn.
-An individual combined-figure row is written as
+The default output (`--scope main`) is `figures/benchmark_combined.pdf` (two
+rows, panels a–d for `U` and e–h for `Delta`), with a PNG preview alongside it.
+An individual row is written as
 `figures/benchmark_combined_number_conserving.pdf` or
 `figures/benchmark_combined_pairing.pdf`, preserving panel labels (a–d) or
-(e–h), respectively.
-The layout modules remain available as reusable plotting helpers.
+(e–h), respectively. Explicitly selecting `--scope historical` or `--scope all`
+additionally draws `figures/benchmark_historical_u2.pdf` (one row).
 
-Generated tables include `benchmark`, `section`, `figure`, `figure_row`, and
-`panels` to locate each point in the current manuscript. `scan_parameter` is
-the input key and plotted symbol. The JSON records collect these layout fields
-under `manuscript`. Case IDs follow the same `U1`/`U2` notation; `row`
-identifies the benchmark family and `figure_row` identifies the current figure
-arrangement.
+Generated tables include `benchmark`, `section`, `figure`, `figure_row`,
+`panels`, `scan_parameter`, and `solver_parameter` to locate each point and
+connect manuscript symbols (`U`, `Delta`) to solver inputs (`U1`, `Delta`).
+The JSON records collect these layout fields under `manuscript`. Case IDs
+retain their original input identifiers (`U1`/`U2` keys); `row` identifies the
+archived benchmark family and `figure_row` identifies the figure arrangement.
 
 ## Fresh calculations
 
-`--mode full` (the default) builds each solver, executes the paper campaign, runs ED,
-reblocks the new measurements, and draws both figures from the new results.
-The tracked processed data stay fixed in `data/`. Output goes to the directory selected
-by `--output` and includes the numerical differences from ED.
+`--mode full` (the default) builds each selected solver, executes the paper
+campaign (`--scope main`, 15 points by default), runs ED, reblocks the new
+measurements, and draws `figures/benchmark_combined.pdf` from the new results.
+The tracked processed data stay fixed in `data/`. Output goes to the directory
+selected by `--output` and includes the numerical differences from ED.
 
 Fresh Monte Carlo trajectories can differ with compiler and numerical library:
 the tracked data remain the exact source for regenerating the paper curves.

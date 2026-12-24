@@ -1,12 +1,12 @@
 # 模型、晶格与物理约定
 
-BAFQMC 在有限温度虚时路径积分中对连续 Hubbard–Stratonovich（HS）场进行采样。对于每个场构型，通过二次单粒子传播对玻色子求迹。HS 解耦后的二次型问题的时间反演对称性（TRS）或反射正性（RP）确保权重非负，包括在阻挫跃迁情形下。所提供的实现处理粒子数守恒玻色子和格点配对两种情况。
+BAFQMC 在有限温度虚时路径积分中对连续 Hubbard–Stratonovich（HS）场进行采样。对于每个场构型，通过二次单粒子传播对玻色子求迹。对于二次项 $`\hat H_0`$ 激发能严格为正的哈密顿量 $`\hat H = \hat H_0 + \sum_\gamma g_\gamma \hat O_\gamma^2`$，**定理 1**证明了所有辅助场构型下玻色求迹收敛的充要条件是全部通道满足 $`g_\gamma > 0`$（同时将高斯行列式一致地界离零点，避免极点与无穷方差问题）。在此前提下，**定理 2**证明只要所有解耦切片共享同一个反幺正时间反演对称性（TRS，$`\Theta^2=\pm I`$），构型权重就严格为正，包括阻挫跃迁情形。这两条定理也可在 Nambu 空间中用收缩半群给出统一的充分判据（补充材料第 VI 节定理 S1）。所提供的实现涵盖粒子数守恒玻色子和在位配对两种情况。
 
 ## 求解器实现的哈密顿量
 
 我们采用论文的算符与符号约定：两个玻色子组分 $`\hat b_i`$ 和
 $`\hat c_i`$，其中 $`\hat n_{b,i}=\hat b_i^+\hat b_i`$ 和
-$`\hat n_{c,i}=\hat c_i^+\hat c_i`$。实现的哈密顿量为
+$`\hat n_{c,i}=\hat c_i^+\hat c_i`$。论文公式 (6) 中的基准哈密顿量为
 
 ```math
 \begin{aligned}
@@ -14,34 +14,32 @@ $`\hat n_{c,i}=\hat c_i^+\hat c_i`$。实现的哈密顿量为
 \hat H_t={}&t\sum_{\langle ij\rangle}
 \left(\hat b_i^+\hat b_j+\hat b_j^+\hat b_i
 +\hat c_i^+\hat c_j+\hat c_j^+\hat c_i\right),\\
-\hat H_U={}&\sum_i\left[U_1(\hat n_{b,i}-\hat n_{c,i})^2
-+U_2(\hat n_{b,i}+\hat n_{c,i})^2\right],\\
+\hat H_U={}&U\sum_i(\hat n_{b,i}-\hat n_{c,i})^2,\\
 \hat H_\Delta={}&-\sum_i\left(\Delta\,\hat b_i^+\hat c_i^+
-+\Delta^*\,\hat b_i\hat c_i\right).
++\Delta^*\,\hat b_i\hat c_i\right),
 \end{aligned}
 ```
 
-其中 $`U_1\geq0`$ 是排斥的相对密度耦合，$`U_2\leq0`$ 是吸引的总密度耦合。
-系综为巨正则系综，逆温度为 $`\beta`$：
+其中 $`U\geq0`$ 为 Hubbard 相互作用强度。系综为巨正则系综，逆温度为 $`\beta`$：
 
 ```math
 \hat N=\sum_i(\hat n_{b,i}+\hat n_{c,i}),\qquad
 \hat H_\mu=\hat H-\mu\hat N,\qquad
-Z=\mathrm{Tr}e^{-\beta\hat H_\mu}.
+Z=\mathrm{Tr}\,e^{-\beta\hat H_\mu}.
 ```
 
 粒子数守恒求解器取 $`\Delta=0`$。配对求解器接受实数 $`\Delta`$，并保留正常和反常 Green 函数。其内部算符相位为 $`\hat b_{\mathrm{code}}=\hat b_{\mathrm{paper}}`$，
 $`\hat c_{\mathrm{code}}=-\hat c_{\mathrm{paper}}`$，因此在相同输入 $`\Delta`$ 下，代码中的配对项带正号。这是相同的物理模型。
 实现中的 Nambu 顺序为 $`(b,c,b^+,c^+)`$（在该代码基底下）。
 
-相互作用也可以写成
+在求解器输入文件（`paramC_sets.txt`）中，$`U`$ 对应 `U1 = U` 且 `U2 = 0`。出于向后兼容与固定场测试需要，可执行程序保留了乘在 $`(\hat n_{b,i}+\hat n_{c,i})^2`$ 上的遗留输入槽 `U2`，对应的通用代码相互作用为
 
 ```math
-\hat H_U=\sum_i\left[(U_1+U_2)(\hat n_{b,i}^2+\hat n_{c,i}^2)
+\hat H_{U,\mathrm{code}}=\sum_i\left[(U_1+U_2)(\hat n_{b,i}^2+\hat n_{c,i}^2)
 +2(U_2-U_1)\hat n_{b,i}\hat n_{c,i}\right].
 ```
 
-平方密度包含其线性粒子数项。若从以 $`n(n-1)`$ 形式写出的模型转换，需将由此产生的化学势偏移同时代入 BAFQMC 和 ED。
+由定理 1 可知，$`U_2<0`$ 具有实系数 HS 耦合，在大辅助场下求迹发散，因此当前论文的所有基准计算均取 $`U_2=0`$。平方密度包含其线性粒子数项；若从以 $`n(n-1)`$ 形式写出的模型转换，需将由此产生的化学势偏移同时代入 BAFQMC 和 ED。
 
 ## 三角晶格
 
@@ -97,7 +95,7 @@ N_s=L_xL_y,\\
 | --- | --- |
 | 晶格尺寸 $`L_x,L_y`$ | 运行时输入 `Nlx,Nly`；BAFQMC 接受不同的正整数晶格长度 |
 | 温度 $`\beta`$ 和时间步长 $`\Delta\tau=\beta/L_\tau`$ | 运行时输入 `Beta,Ltrot` |
-| 密度相互作用 $`U_1,U_2`$ 和化学势 $`\mu`$ | 运行时输入 `U1,U2,mu` |
+| 相互作用强度 $`U`$ 与化学势 $`\mu`$ | 运行时输入 `U1`（设为 $`U`$）、`U2`（收敛计算取 `0`）与 `mu` |
 | 实数格点配对 $`\Delta`$ | 配对求解器中的运行时输入 `RDelta` |
 | 跃迁强度 $`t`$ | 在每个求解器的 `src/calc_basic.f90` 中由 `Params_set` 设为 `RT=1.d0`；若需改变，请修改实现并重新编译 |
 | 晶体几何、键振幅、额外相互作用或配对模式 | 模型开发；使用[扩展指南](./model-development.md) |
@@ -106,30 +104,26 @@ N_s=L_xL_y,\\
 
 ## 从相互作用到辅助场
 
-令 $`n_+=n_b+n_c`$，$`n_-=n_b-n_c`$。局域 HS 恒等式为
+对于 $`U\geq0`$，每个格点与虚时切片上的局域 HS 恒等式引入实高斯辅助场 $`\phi`$：
 
 ```math
-\begin{aligned}
-e^{-\Delta\tau U_1 n_-^2}
-&=\int\frac{d\phi_1}{\sqrt{2\pi}}e^{-\phi_1^2/2}
-  e^{\mathrm i\sqrt{2U_1\Delta\tau}\,\phi_1n_-},\\
-e^{-\Delta\tau U_2 n_+^2}
-&=\int\frac{d\phi_2}{\sqrt{2\pi}}e^{-\phi_2^2/2}
-  e^{\sqrt{-2U_2\Delta\tau}\,\phi_2n_+}.
-\end{aligned}
+e^{-\Delta\tau U(\hat n_{b,i}-\hat n_{c,i})^2}
+=\int\frac{d\phi}{\sqrt{2\pi}}e^{-\phi^2/2}
+  e^{\mathrm i\sqrt{2\Delta\tau U}\,\phi(\hat n_{b,i}-\hat n_{c,i})}.
 ```
 
-对于粒子数守恒传播，两个组分对应共轭的在位势。因此 $`B_{c,\ell}=\overline{B_{b,\ell}}`$，代码可通过对 $`b`$ 扇区取共轭得到 $`c`$ 扇区的 Green 函数。配对实现对完整的 Nambu 高斯迹求值，包括正规序标量因子和行列式平方根权重。局域场更新、稳定化传播和 Wick 估计量在 Fortran 中实现；Python 负责 ED、计算方案和分析。
+纯虚耦合赋予两个组分互为相反数的虚势，因而在每个时间切片上生成幺正辅助场因子。在 $`\mu<-3t-|\Delta|`$ 下，$`\hat H_0-\mu\hat N`$ 的所有自由 Bogoliubov 激发能严格为正，**定理 1**保证对任意实辅助场构型玻色求迹均有限。此外，无论 $`\Delta=0`$ 还是 $`\Delta\neq0`$，每个切片都保持反幺正 TRS $`\Theta=e^{-\mathrm i\theta}\sigma_x\mathcal{K}`$（$`\Theta^2=+I`$，其中 $`\sigma_x`$ 交换 $`\hat b_i\leftrightarrow\hat c_i`$，$`\Delta\neq0`$ 时 $`\theta=\arg\Delta`$，$`\Delta=0`$ 时 $`\theta=0`$），从而由**定理 2**保证构型权重严格为正。
 
-对于 $`U_2=0`$ 的基准点，充分条件 $`\mu<-3t-|\Delta|`$ 在整个辅助场域内确保迹有限。$`U_2<0`$ 的点使用其数据记录指定的有限占据比较参考。对于新的哈密顿量，请按[模型开发指南](./model-development.md)中的说明，建立迹域及相应的 HS 对称性与实现。
+对于粒子数守恒传播（$`\Delta=0`$），两个组分感受到互为共轭的在位势，因此 $`\mathcal B_c(\phi)=\overline{\mathcal B_b(\phi)}`$，代码通过对 $`b`$ 扇区取共轭即可得到 $`c`$ 扇区的 Green 函数。配对实现对完整的 Nambu 高斯迹及其行列式平方根求值。局域场更新、稳定化传播和 Wick 估计量在 Fortran 中实现；Python 负责 ED、计算方案和分析。
+
+（可执行程序出于向后兼容与固定场测试目的保留了遗留槽位 `U2 <= 0`，对应实耦合 $`\sqrt{-2\Delta\tau U_2}\,\phi_2(\hat n_{b,i}+\hat n_{c,i})`$；由定理 1 可知 $`U_2<0`$ 在大辅助场下破坏求迹收敛，所有收敛计算均取 $`U_2=0`$。）对于新的哈密顿量，请按[模型开发指南](./model-development.md)建立定理 1 的求迹收敛条件与定理 2 的 TRS 保护。
 
 ## 基准模型与可观测量
 
 | 扫描 | 哈密顿量参数 | 几何结构与系综 |
 | --- | --- | --- |
-| 相对密度扫描 | $`U_1=U`$，$`U_2=0`$，$`\Delta=0`$ | $`3\times3`$，$`t=1`$，$`\beta=4`$，$`\mu=-3.5`$ |
-| 配对扫描 | $`U_1=1`$，$`U_2=0`$，变化 $`\Delta`$ | $`3\times3`$，$`t=1`$，$`\beta=4`$，$`\mu=-5`$ |
-| 总密度扫描 | $`U_1=1`$，变化 $`U_2\leq0`$，$`\Delta=0`$ | $`3\times3`$，$`t=1`$，$`\beta=1`$，$`\mu=-7`$ |
+| 相互作用扫描（图 2a–d） | $`U=0,\dots,2`$（`U1=U, U2=0`），$`\Delta=0`$ | $`3\times3`$，$`t=1`$，$`\beta=4`$，$`\mu=-3.5`$ |
+| 配对扫描（图 2e–h） | $`U=1`$（`U1=1, U2=0`），$`\Delta=0,\dots,0.3`$ | $`3\times3`$，$`t=1`$，$`\beta=4`$，$`\mu=-5`$ |
 
 论文中配对项带负号。论文算符与实现算符的关系为
 $`b_{\mathrm{code}}=b_{\mathrm{paper}}`$ 和

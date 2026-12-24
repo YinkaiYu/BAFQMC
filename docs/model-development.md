@@ -68,50 +68,68 @@ coefficient by $`c_{\mathrm{code}}=-c_{\mathrm{paper}}`$.
 Specify the interaction in operators, including its linear and constant
 terms. For example, $`n^2=n(n-1)+n`$, so replacing one by the other also changes
 the chemical-potential contribution. Keep physical energy and grand-canonical
-energy separately defined throughout the implementation. For the paper's convention, use $`b,c`$ for the two flavors and write
-$`H_{\mathrm{int}}=U_1(n_b-n_c)^2+U_2(n_b+n_c)^2`$, with
-$`U_1\geq0`$ and $`U_2\leq0`$. The distributed examples use $`U_2=0`$
-for the relative-density scan and $`U_1=1`$ while varying $`U_2<0`$ for the
-total-density scan; both channels are part of the implemented model.
+energy separately defined throughout the implementation. For the paper's
+benchmark model, use $`b,c`$ for the two flavors and write
+$`H_{\mathrm{int}}=U\sum_i(\hat n_{b,i}-\hat n_{c,i})^2`$ with $`U\geq0`$
+(entered in solver inputs as `U1 = U`, `U2 = 0`; the executables retain a
+legacy `U2` slot for $`(\hat n_{b,i}+\hat n_{c,i})^2`$ solely for backward
+compatibility and fixed-field testing, and by Theorem 1 $`U_2<0`$ violates
+trace convergence).
 
 ## Derive the decoupling and its sign protection
 
-For an interaction written as a sum of Hermitian quadratic channels
-$`H_{\mathrm{int}}=\sum_\ell g_\ell Q_\ell^2`$, derive the HS representation
-used in each Trotter factor with time step $`\Delta\tau`$. A continuous
-Gaussian channel has the identity
+For an interaction written as a sum of squared Hermitian one-body channels
+$`H_{\mathrm{int}}=\sum_\gamma g_\gamma \hat O_\gamma^2`$, derive the HS
+representation used in each Trotter factor with time step $`\Delta\tau`$.
+**Theorem 1 (Trace-convergence criterion)** proves that—given a quadratic part
+$`\hat H_0`$ with strictly positive excitation energies—the grand-canonical
+bosonic trace $`W(\phi)`$ is finite for every real auxiliary-field
+configuration if and only if $`g_\gamma > 0`$ for every channel. In this
+convergent regime, the Gaussian HS identity is
 
 ```math
-e^{-\Delta\tau g Q^2}
+e^{-\Delta\tau g_\gamma \hat O_\gamma^2}
 =\int_{-\infty}^{\infty}\frac{d\phi}{\sqrt{2\pi}}
 e^{-\phi^2/2}
-e^{\sqrt{-2\Delta\tau g}\,\phi Q}.
+e^{\mathrm i\sqrt{2\Delta\tau g_\gamma}\,\phi \hat O_\gamma}.
 ```
 
-For $`g<0`$ the field coefficient is real; for $`g>0`$ it is imaginary. If the
-channels or kinetic factors do not commute, document their order and the
-Trotter approximation. Carry every normal-ordering shift and scalar factor
-into the weight, rather than placing all information in the matrix
-propagator.
+Because the coupling is purely imaginary, each auxiliary-field factor is
+unitary on Fock space, yielding a uniform field-independent bound on the
+bosonic trace and bounding the Gaussian determinants away from zero (avoiding
+determinant poles and infinite-variance divergences). By contrast, any channel
+with $`g_\gamma < 0`$ carries a real field coefficient whose trace diverges at
+large $`|\phi|`$. If the channels or kinetic factors do not commute, document
+their order and the Trotter approximation. Carry every normal-ordering shift
+and scalar factor into the weight, rather than placing all information in the
+matrix propagator.
 
-For each independent field configuration, establish the applicable
-time-reversal symmetry (TRS), reflection positivity (RP), or conjugate-sector
-construction **after decoupling**. Write the symmetry operator or reflection,
-its action on sites/flavors/Nambu indices, and the conditions on each generated
-quadratic factor. For a TRS route, record the antiunitary square and all
-additional hypotheses of the sign-positivity criterion being used. For an RP
-route, specify the reflected partition and the required form and sign of
-cross-partition couplings. Symmetry of the original interaction alone does not
-check these configuration-level conditions.
+For each independent field configuration, establish **Theorem 2
+(Sign-problem-free criterion)** after decoupling: if $`g_\gamma > 0`$ for all
+channels and every imaginary-time slice preserves a common antiunitary
+time-reversal symmetry (TRS) $`\Theta`$ with $`\Theta^2 = \pm I`$ (meaning
+$`\hat H_0`$ is TRS-invariant while each $`\hat O_\gamma`$ is TRS-odd,
+$`\Theta \hat O_\gamma \Theta^{-1} = -\hat O_\gamma`$, so the imaginary HS
+coupling $`\mathrm i\hat O_\gamma`$ is invariant), then $`W(\phi)`$ is real and
+strictly positive for every configuration. Unlike fermionic AFQMC, a single TRS
+with either $`\Theta^2 = +I`$ or $`\Theta^2 = -I`$ suffices without requiring
+Kramers degeneracy or multiple symmetries. Equivalently, one may check the
+contraction-semigroup sufficient criterion in Nambu space (Theorem S1 in
+Sec. VI of the Supplemental Material): $`A_\ell^\dagger\eta + \eta A_\ell \preceq 0`$
+with $`\eta = \mathrm{diag}(I_N, -I_N)`$ (strictly on at least one slice)
+together with TRS invariance. Symmetry of the original interaction alone does
+not check these configuration-level conditions.
 
 The simplest existing construction gives an explicit example. For equal real
-hopping of the two flavors, $`U_1\geq0`$ and $`U_2\leq0`$ generate conjugate
-single-flavor factors at the **same** field values. If $`B_c(\phi)=B_b(\phi)^*`$,
-then, within the convergent trace domain,
+hopping of the two flavors and $`U\geq0`$ (`U1 = U, U2 = 0`), the imaginary HS
+coupling gives opposite imaginary onsite potentials to the two flavors,
+preserving the antiunitary TRS $`\Theta = \sigma_x \mathcal{K}`$
+($`\Theta^2 = +I`$) and producing conjugate single-flavor propagators
+$`\mathcal B_c(\phi)=\overline{\mathcal B_b(\phi)}`$. Consequently,
 
 ```math
 w(\phi)=p_{\mathrm{HS}}(\phi)
-\left|\det\left[I-B_b(\phi)\right]\right|^{-2}\geq0.
+\left|\det\left[I-\mathcal B_b(\phi)\right]\right|^{-2}>0.
 ```
 
 The number-conserving code uses this relation directly. A model with different
@@ -167,10 +185,12 @@ real hopping, the corresponding sufficient bound is
 \mu<\varepsilon_{\min}-|\Delta|,
 ```
 
-where $`\varepsilon_{\min}`$ is the hopping-band minimum. The relative-density
-HS factors are unitary. The triangular benchmark has
-$`\varepsilon_{\min}=-3t`$; a different graph needs its own band bound. New
-nonunitary HS channels require the corresponding trace-domain analysis.
+where $`\varepsilon_{\min}`$ is the hopping-band minimum. Because the $`U\geq0`$
+HS factors are unitary, Theorem 1 ensures a finite trace for every real field
+configuration once $`\hat H_0-\mu\hat N`$ has strictly positive excitation
+energies. The triangular benchmark has $`\varepsilon_{\min}=-3t`$; a different
+graph needs its own band bound. Any nonunitary HS channel ($`g_\gamma<0`$)
+violates Theorem 1 and diverges at large auxiliary fields.
 
 Keep the quadratic energy matrix distinct from the bosonic commutator matrix
 that is exponentiated. In the full Nambu formulation the latter is generally
@@ -179,10 +199,12 @@ non-Hermitian even for a Hermitian physical Hamiltonian. The paired solver's
 matrix must retain the correct particle/hole signs and conjugations; using a
 Hermitian eigensolver on that commutator matrix changes the propagator.
 
-The paired representation also has a scalar normal-ordering contribution.
-For the current total-density HS field $`x_2=\sqrt{-2U_2\Delta\tau}\,\phi_2`$,
-the scalar factor is $`e^{-x_2}`$, and a proposal contributes
-$`e^{-(x_2'-x_2)}`$ to `ratio_constant`. Re-derive this factor for a different
+The paired representation also has a scalar normal-ordering contribution
+whenever a slice generator carries a nonzero trace in the bosonic commutator
+representation (for instance, the legacy `U2` total-density slot contributes
+$`e^{-x_2}`$ with $`x_2=\sqrt{-2U_2\Delta\tau}\,\phi_2`$, giving
+$`e^{-(x_2'-x_2)}`$ in `ratio_constant`; the convergent $`U(\hat n_b-\hat n_c)^2`$
+channel has zero scalar shift). Re-derive this factor for a different
 quadratic generator or Nambu convention.
 
 The local determinant factor currently uses
@@ -233,10 +255,11 @@ Consult the source directly through the
   one site and uses only diagonal entries of its $`4\times4`$ `Delta`.
   Adding off-diagonal entries to that array alone does not implement the
   required Woodbury update.
-- **Channel signs encode operators.** The paired `opU_set` uses the positive $`U_1`$ channel for relative density
-  and the nonpositive $`U_2`$ channel for total density. Opposite signs or
-  additional operators require explicit channel definitions; renaming `Op_U1`
-  or changing a JSON number does not change that dispatch.
+- **Channel signs encode operators.** The paired `opU_set` uses the non-negative
+  `U1` slot for $`(\hat n_b-\hat n_c)^2`$ and the legacy non-positive `U2` slot
+  for $`(\hat n_b+\hat n_c)^2`$. Opposite signs or additional operators require
+  explicit channel definitions; renaming `Op_U1` or changing a JSON number does
+  not change that dispatch.
 - **Measurements contain the old Hamiltonian explicitly.** Kinetic energy
   sums the scalar `RT` over `L_bonds`; paired energy uses onsite
   `RDelta*pair_equal`. Update these when propagation changes. The current
@@ -310,9 +333,10 @@ t_1\cos(\mathbf k\cdot\mathbf a_1)
 \right].
 ```
 
-This change preserves the conjugate-flavor relation for equal real hoppings
-and the original onsite HS channels. For $`U_2=0`$ and uniform real onsite
-pairing, a simple sufficient thermal bound is
+This change preserves the antiunitary TRS $`\Theta=\sigma_x\mathcal K`$ and
+conjugate-flavor relation for equal real hoppings with the onsite $`U\geq0`$
+interaction (`U1 = U, U2 = 0`). With uniform real onsite pairing, a simple
+sufficient thermal bound is
 
 ```math
 \mu<-2\left(|t_1|+|t_2|+|t_3|\right)-|\Delta|.
@@ -321,8 +345,8 @@ pairing, a simple sufficient thermal bound is
 It follows from a lower bound on the hopping spectrum and need not be the
 tight band minimum. As a concrete implementation test, use
 $`(t_1,t_2,t_3)=(1,0.8,0.35)`$, $`\mu=-5`$, $`\beta=1`$ and first set
-$`U_1=U_2=0`$. Test $`\Delta=0`$ and, for the paired extension, $`\Delta=0.1`$.
-Then exercise the existing relative-density interaction at $`U_1=0.7`$.
+$`U=0`$ (`U1 = U2 = 0`). Test $`\Delta=0`$ and, for the paired extension,
+$`\Delta=0.1`$. Then exercise the interaction at $`U=0.7`$ (`U1 = 0.7, U2 = 0`).
 These are proposed extension tests, not bundled runnable cases.
 
 An agent implementing this request should:
@@ -388,8 +412,8 @@ make physics
 
 Use `PYTHON_ED=/path/to/quspin/python` when ED has a separate environment.
 These checks have independent physical references; a new model should add
-equally direct coverage. Full 22-point production remains available through
-`python3 reproduce.py` when required by the requested validation scope.
+equally direct coverage. Full 15-point paper production remains available
+through `python3 reproduce.py` when required by the requested validation scope.
 
 Deliver a documented Hamiltonian and lattice, the HS/symmetry and trace
 derivation appropriate to its parameters, working solver and reference

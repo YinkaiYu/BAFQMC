@@ -10,13 +10,17 @@ in Linux or WSL. Use [the installation guide](../../../docs/getting-started.md)
 for dependencies and [the resource measurements](../../../benchmarks/paper/RESOURCES.md)
 for planning.
 
-1. Establish the requested scope. The default is all **22 production points**:
-   15 main-text points and 7 supplemental points. `--scope main` or
-   `--scope supplement` selects a section; `--model number_conserving` or
-   `--model pairing` intersects that selection.
+1. Establish the requested scope. The default (`--scope main`) is all **15
+   current manuscript Fig. 2 points**: 8 `U`-scan points and 7 `Delta`-scan
+   points (`benchmark_combined.pdf`). `--scope historical` selects the 7
+   archived arXiv-v1 `U2 < 0` provenance points (excluded from the revised
+   manuscript because `U2 < 0` violates Theorem 1); `--scope all` includes all
+   22 archived points. `--model number_conserving` or `--model pairing`
+   intersects the selected scope.
 2. Inspect the environment and relay the cost before starting the requested
-   calculation. The reference desktop budget is approximately **12–24 hours,
-   16 GiB RAM, and 8 GiB free disk** for all points.
+   calculation. The reference desktop budget is approximately **11–20 hours,
+   16 GiB RAM, and 8 GiB free disk** for the 15 main-text points (12–24 hours
+   with `--scope all`).
 
    ```bash
    python3 scripts/doctor.py

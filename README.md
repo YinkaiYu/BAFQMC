@@ -18,13 +18,15 @@
 </div>
 
 Worldline and stochastic-series-expansion methods organize sign-free sampling
-around local matrix-element positivity. **BAFQMC establishes nonnegative bosonic
+around local matrix-element positivity. **BAFQMC establishes positive bosonic
 weights through global symmetry after Hubbard–Stratonovich decoupling.**
-Reflection positivity (RP) and time-reversal symmetry (TRS) open a new
-computable region: frustrated bosonic models protected by these symmetries.
+For interactions decomposed into positive squared one-body channels (the exact
+condition ensuring finite bosonic traces across all auxiliary-field
+configurations), time-reversal symmetry (TRS, $`\Theta^2=\pm I`$) guarantees
+strictly positive weights—opening frustrated bosonic models to unbiased QMC.
 
 <p align="center">
-  <img src="docs/assets/territory.svg" alt="Schematic of sign-problem-free bosonic quantum Monte Carlo: BAFQMC covers the frustrated region satisfying TRS/RP criteria, while WLQMC/SSE covers the unfrustrated region; the upper-left frustrated symmetric sector is the new sign-free regime." width="760">
+  <img src="docs/assets/territory.svg" alt="Schematic of sign-problem-free bosonic quantum Monte Carlo: BAFQMC covers the frustrated region satisfying the TRS criterion, while WLQMC/SSE covers the unfrustrated region; the upper-left frustrated symmetric sector is the new sign-free regime." width="760">
 </p>
 
 This repository puts the construction to work: finite-temperature solvers for
@@ -37,7 +39,7 @@ Everything here is available under [MIT](LICENSE).
 
 The supplied solvers calculate finite-temperature properties of **two boson
 flavors on a periodic triangular lattice**. In the paper's notation, the
-implemented Hamiltonian is
+benchmark Hamiltonian is
 
 ```math
 \begin{aligned}
@@ -45,20 +47,23 @@ implemented Hamiltonian is
 \left(\hat b_i^+\hat b_j+\hat b_j^+\hat b_i
 +\hat c_i^+\hat c_j+\hat c_j^+\hat c_i\right)\\
 &-\sum_i\left(\Delta\,\hat b_i^+\hat c_i^+
-+\Delta^*\,\hat b_i\hat c_i\right)\\
-&+\sum_i\left[U_1\left(\hat n_{b,i}-\hat n_{c,i}\right)^2
-+U_2\left(\hat n_{b,i}+\hat n_{c,i}\right)^2\right].
++\Delta^*\,\hat b_i\hat c_i\right)
++U\sum_i\left(\hat n_{b,i}-\hat n_{c,i}\right)^2.
 \end{aligned}
 ```
 
-Here $`U_1\geq0`$ is the repulsive relative-density coupling and
-$`U_2\leq0`$ is the attractive total-density coupling. Here
-$`\hat n_{b,i}=\hat b_i^+\hat b_i`$ and
+Here $`U\geq0`$ is the Hubbard interaction strength,
+$`\hat n_{b,i}=\hat b_i^+\hat b_i`$, and
 $`\hat n_{c,i}=\hat c_i^+\hat c_i`$. Simulations use the grand-canonical
-ensemble $`Z=\mathrm{Tr}e^{-\beta(\hat H-\mu\hat N)}`$, with
+ensemble $`Z=\mathrm{Tr}\,e^{-\beta(\hat H-\mu\hat N)}`$, with
 $`\hat N=\sum_i(\hat n_{b,i}+\hat n_{c,i})`$.
 **Positive $`t=1`$ gives frustrated hopping.** The number-conserving solver
-sets $`\Delta=0`$; the Nambu solver supports real onsite pairing.
+sets $`\Delta=0`$; the Nambu solver supports real onsite pairing. With
+$`\mu<-3t-|\Delta|`$ and $`U\geq0`$, every auxiliary-field configuration has a
+finite bosonic trace (Theorem 1), and the shared antiunitary TRS
+$`\Theta=e^{-\mathrm{i}\theta}\sigma_x\mathcal{K}`$ ($`\Theta^2=+I`$)
+guarantees strictly positive weights across both $`\Delta=0`$ and
+$`\Delta\neq0`$ (Theorem 2).
 
 The lattice has $`N_s=L_xL_y`$ sites and primitive vectors
 
@@ -72,12 +77,11 @@ $`\mathbf a_2-\mathbf a_1`$, including their reverse directions and periodic
 images. The benchmarks use $`3\times3`$ clusters and measure $`\rho`$, $`-E`$,
 $`S_{\mathrm{SF}}(K)`$, and $`S_{\mathrm{DW}}(K)`$.
 
-You can set the two channels independently: $`U_2=0`$ gives the
-relative-density-only case, while fixing $`U_1=1`$ and varying $`U_2`$ probes
-the total-density channel.
-
-The [model, lattice, and parameter guide](docs/algorithm.md) explains the
-ensemble, HS fields, and reference calculations.
+In solver input files (`paramC_sets.txt`), $`U`$ enters as `U1 = U` with
+`U2 = 0` (the second input slot `U2` is retained only for backward
+compatibility and historical arXiv-v1 provenance). The [model, lattice, and
+parameter guide](docs/algorithm.md) explains the ensemble, HS fields, and
+reference calculations.
 
 **Want to study another model?** The [model-development guide](docs/model-development.md)
 and dedicated agent skill explain how to extend the lattice, hopping,
@@ -105,20 +109,21 @@ the resource budget, output paths, and final comparison tables and figures.
 ```text
 Get https://github.com/YinkaiYu/BAFQMC and reproduce all paper benchmarks with
 the published parameters and seeds. Save new results in a dedicated directory
-and show me the final figures.
+and show me the final benchmark figure.
 ```
 
 ```text
-I want to study the triangular-lattice model at U1 = 1, U2 = 0, beta = 4 and
-mu = -5 while varying the pairing strength. Prepare a separate campaign, check one
+I want to study the triangular-lattice model at U = 1, beta = 4, and mu = -5
+while varying the pairing strength Delta. Prepare a separate campaign, check one
 small case with ED, and explain the computing budget before production.
 ```
 
 ```text
-Extend the implemented two-channel model to a nearest-neighbor kagome lattice at
-t = 1, U1 = 1, U2 = 0, Delta = 0, beta = 4, mu = -5. Read the new-model skill, derive
-the HS symmetry, implement the geometry and matching ED and observables,
-and validate a small case. Report the computing budget before production.
+Extend the triangular-lattice model to a nearest-neighbor kagome lattice at
+t = 1, U = 1, Delta = 0, beta = 4, mu = -5. Read the new-model skill, check
+trace convergence and TRS protection, implement the geometry and matching ED
+and observables, and validate a small case. Report the computing budget before
+production.
 ```
 
 ```text
@@ -138,9 +143,10 @@ After [environment setup](docs/getting-started.md), run:
 python3 reproduce.py
 ```
 
-This builds the solvers, runs fresh BAFQMC and ED calculations for **all 22
-benchmark points**, processes the measurements, and produces both figures.
-Allow approximately **12–24 hours**, **16 GiB RAM**, and **8 GiB free disk**
+This builds the solvers, runs fresh BAFQMC and ED calculations for **all 15
+paper benchmark points** (Fig. 2: 8 $`U`$-scan points and 7 $`\Delta`$-scan
+points), processes the measurements, and produces `benchmark_combined.pdf`.
+Allow approximately **11–20 hours**, **16 GiB RAM**, and **8 GiB free disk**
 on a modern desktop CPU. The default uses one MPI rank and one numerical-library
 thread, with cases run sequentially. The [resource guide](benchmarks/paper/RESOURCES.md)
 gives measured timings and instructions for resuming a campaign.

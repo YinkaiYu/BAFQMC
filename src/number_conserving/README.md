@@ -6,10 +6,11 @@ the QuSpin ED implementations, regression cases, and campaign
 analysis tools. See [the physics guide](../../docs/solvers/number_conserving/physics.md) for the Hamiltonian,
 Hubbard–Stratonovich fields, Green functions, estimators, and cutoff conditions.
 
-The solver produces the relative-density scan with `U1=U` and `U2=0`, and the
-total-density scan with varying `U2` at `U1=1`. Both have `Delta=0`. The input
-names `U1` and `U2` identify the
-relative-density and total-density channels throughout the implementation.
+The solver produces the main-text interaction scan in Fig. 2(a–d), with
+`U1 = U` (`U >= 0`), `U2 = 0`, and `Delta = 0`. In solver input files, `U1`
+multiplies `(n_b - n_c)^2` and the legacy `U2` slot multiplies `(n_b + n_c)^2`
+(set to `U2 = 0` in all convergent BAFQMC runs per Theorem 1; the historical
+arXiv-v1 `U2 < 0` archive remains accessible only via `--scope historical`).
 
 ## Build and run
 
@@ -57,10 +58,11 @@ python src/number_conserving/run_paper.py \
   --manifest /path/to/manifest.json --output /path/to/new/results --mode analyze
 ```
 
-From the repository root, `python3 reproduce.py --scope combined --model number_conserving`
-reproduces the eight relative-density U1 points, and `python3 reproduce.py --scope total_density`
-reproduces the seven total-density U2 points. Their physical and sampling
-parameters are listed in [the reproduction guide](../../benchmarks/paper/README.md).
+From the repository root, `python3 reproduce.py --scope main --model number_conserving`
+reproduces the eight Fig. 2(a–d) `U`-scan points (`--scope historical` accesses
+the seven archived arXiv-v1 `U2 < 0` provenance points excluded from the current
+manuscript). Physical and sampling parameters are listed in
+[the reproduction guide](../../benchmarks/paper/README.md).
 
 Use a QuSpin-enabled interpreter for ED, or pass `--python /path/to/python`.
 Use `--case ID` (repeatable) to select cases and `--dry-run` to inspect commands.

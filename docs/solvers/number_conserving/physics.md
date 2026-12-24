@@ -6,39 +6,46 @@ Implementation paths and commands in this guide are relative to
 ## Model
 
 The code simulates the two-flavor Bose-Hubbard model on a periodic triangular
-lattice. In the paper convention,
+lattice. In the revised manuscript (Eq. (6)), the benchmark interaction is
 
 ```math
-\begin{aligned}
-\hat H_U={}&U_1\sum_i(\hat n_{b,i}-\hat n_{c,i})^2
-+U_2\sum_i(\hat n_{b,i}+\hat n_{c,i})^2,\\
-& U_1\ge0,\qquad U_2\le0.
-\end{aligned}
+\hat H_U = U\sum_i(\hat n_{b,i}-\hat n_{c,i})^2, \qquad U\ge 0.
 ```
 
-The benchmark inputs use both channels directly. Some parameter sets take
-$`U_2=0`$ and others fix $`U_1=1`$ while varying attractive $`U_2`$. The code reads these values directly
-from the first line of `paramC_sets.txt`; ED and BAFQMC use the same ordering.
-The reported energy $`E=\langle\hat H\rangle`$ excludes the chemical-potential
-term in $`Z=\mathrm{Tr}e^{-\beta(\hat H-\mu\hat N)}`$.
+In solver input files (`paramC_sets.txt`), $`U`$ enters as `U1 = U` with
+`U2 = 0`. For backward compatibility and fixed-field testing, the executable
+also retains a second input slot `U2` multiplying $`(\hat n_{b,i}+\hat n_{c,i})^2`$:
+
+```math
+\hat H_{U,\mathrm{code}}={}U_1\sum_i(\hat n_{b,i}-\hat n_{c,i})^2
++U_2\sum_i(\hat n_{b,i}+\hat n_{c,i})^2,
+\qquad U_1\ge0,\quad U_2\le0.
+```
+
+By Theorem 1 of the manuscript, $`U_2 < 0`$ carries a real HS coupling whose
+grand-canonical bosonic trace diverges at large auxiliary fields; all current
+manuscript benchmarks therefore take $`U_2 = 0`$. The code reads `U1`, `U2`,
+and `mu` from the first line of `paramC_sets.txt`; ED and BAFQMC use the same
+ordering. The reported energy $`E=\langle\hat H\rangle`$ excludes the
+chemical-potential term in $`Z=\mathrm{Tr}\,e^{-\beta(\hat H-\mu\hat N)}`$.
 
 ## Hubbard-Stratonovich Fields
 
-The two real Gaussian fields correspond to the paper channels:
+For the convergent $`U\ge0`$ interaction (`U1 = U, U2 = 0`), the continuous
+Gaussian HS identity is
 
 ```math
-e^{-\Delta\tau U_1(n_b-n_c)^2}
-=\int\frac{d\phi_1}{\sqrt{2\pi}}e^{-\phi_1^2/2+i\sqrt{2U_1\Delta\tau}\,\phi_1(n_b-n_c)},
+e^{-\Delta\tau U(n_b-n_c)^2}
+=\int\frac{d\phi}{\sqrt{2\pi}}e^{-\phi^2/2+\mathrm i\sqrt{2\Delta\tau U}\,\phi(n_b-n_c)},
 ```
 
-```math
-e^{-\Delta\tau U_2(n_b+n_c)^2}
-=\int\frac{d\phi_2}{\sqrt{2\pi}}e^{-\phi_2^2/2+\sqrt{-2U_2\Delta\tau}\,\phi_2(n_b+n_c)}.
-```
-
-Thus field slot 1 is the imaginary relative-density field and slot 2 is the
-real total-density field. At $`U_2=0`$ only the relative field is active.
-After decoupling the two flavor propagators are complex conjugates.
+which assigns opposite imaginary onsite potentials to the two flavors, yielding
+unitary auxiliary-field factors and conjugate flavor propagators
+($`\mathcal B_c(\phi)=\overline{\mathcal B_b(\phi)}`$). In the solver's
+two-slot storage, `ns = 1` holds this imaginary $`U_1`$ field, while the legacy
+`ns = 2` slot implements
+$`e^{-\Delta\tau U_2(n_b+n_c)^2}=\int\frac{d\phi_2}{\sqrt{2\pi}}e^{-\phi_2^2/2+\sqrt{-2\Delta\tau U_2}\,\phi_2(n_b+n_c)}`$
+when $`U_2 < 0`$ (inactive when $`U_2 = 0`$).
 
 ## Green Function Convention
 
@@ -102,8 +109,8 @@ Pole diagnostics are configuration diagnostics. They do not change the density, 
 | `Delta tau` | `Dtau = Beta / Ltrot` in `Params_set` |
 | `Ltrot` | `Ltrot` in `CalcBasic`, read from `paramC_sets.txt` |
 | `t` | `RT` in `CalcBasic`, currently set to `1.d0` in `Params_set` |
-| `U1`, `U2` | `U1`, `U2` in `CalcBasic`, read from `paramC_sets.txt` |
-| relative-density coefficient | `U1` (with `U2=0` in the relative-density scan) |
+| `U1`, `U2` | `U1`, `U2` in `CalcBasic`, read from `paramC_sets.txt` (`U1 = U`, `U2 = 0` for all current manuscript benchmarks) |
+| paper interaction strength $`U`$ | `U1` (with `U2=0`) |
 | `mu` | `mu` in `CalcBasic`, read from `paramC_sets.txt` |
 | auxiliary field flavor index | `ns = 1` for `U1`, `ns = 2` for `U2` |
 | auxiliary fields | `Conf%phi_list(ns, ii, nt)` in `src/fields.f90` |
@@ -254,13 +261,11 @@ S_{\rm PSF}(\Gamma)&=\frac1{N_s^2}\sum_{\mathbf k}n_{\mathbf k}n_{-\mathbf k}.
 The factor of two in $`\rho`$, $`S_{\rm SF}`$, and $`S_{\rm DW}`$ accounts for the two flavors.
 Reliable real ED is still preferred when present, but missing or unreliable
 free ED is replaced in campaign postprocessing by `ed_status=exact_free_boson`.
-Negative `U2` points are finite-window/cutoff comparisons, not fully
-converged grand-canonical ED results unless the cutoff diagnostics are
-explicitly satisfied. In the campaign postprocessing, a negative-`U2`
-finite-window ED point is allowed into trusted curves only when the total
-density is at most `5e-2` and at least six nonzero total-particle shells have
-been accumulated; earlier `low_density_cutoff_accepted` checkpoints remain
-diagnostic rather than publication references.
+Negative `U2` points belong only to the archived arXiv-v1 provenance set (not
+the revised manuscript, since $`U_2<0`$ violates Theorem 1); those historical
+records use finite-window/cutoff comparisons where a negative-`U2` ED point was
+marked trusted only at total density at most `5e-2` with at least six nonzero
+particle shells accumulated.
 
 ## Benchmark Normalization
 

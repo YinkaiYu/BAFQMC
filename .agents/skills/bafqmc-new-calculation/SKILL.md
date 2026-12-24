@@ -29,10 +29,12 @@ two distributed triangular-lattice models; adapt them to the implemented
 model's interface instead of replacing that model with the template.
 
 For the distributed models, use `src/number_conserving/` for zero pairing, or
-`src/pairing/` for onsite pairing. The main-text coupling maps to `U1=0, U2=U`.
-`U1` and `U2` always denote the total-density and relative-density channels.
-The pairing solver's operator phase is documented in its physics guide;
-account for it when reporting an anomalous pair amplitude.
+`src/pairing/` for onsite pairing. The paper's interaction $U(\hat n_{b,i}-\hat n_{c,i})^2$
+($U \ge 0$) maps to solver inputs `U1 = U, U2 = 0` (the legacy `U2` slot for
+$(\hat n_{b,i}+\hat n_{c,i})^2$ must stay `U2 = 0` for trace-convergent BAFQMC
+per Theorem 1, with $\mu < -3t - |\Delta|$). The pairing solver's operator
+phase is documented in its physics guide; account for it when reporting an
+anomalous pair amplitude.
 
 Create a separate campaign under an ignored `runs/<project>/` directory:
 

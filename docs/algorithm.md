@@ -3,15 +3,24 @@
 BAFQMC samples continuous Hubbard–Stratonovich (HS) fields in a
 finite-temperature imaginary-time path integral. At each field configuration,
 the bosons are traced out through quadratic single-particle propagation.
-Time-reversal symmetry (TRS) or reflection positivity (RP) of the decoupled
-problem establishes nonnegative weights, including for frustrated hopping.
-The supplied implementations treat number-conserving bosons and onsite pairing.
+For a Hamiltonian $`\hat H = \hat H_0 + \sum_\gamma g_\gamma \hat O_\gamma^2`$
+whose quadratic part $`\hat H_0`$ has strictly positive excitation energies,
+**Theorem 1** establishes that the bosonic trace is finite for every
+auxiliary-field configuration if and only if $`g_\gamma > 0`$ for every channel
+(which also bounds the determinants away from zero and eliminates determinant
+poles). Under this condition, **Theorem 2** proves that any shared antiunitary
+time-reversal symmetry (TRS, $`\Theta^2=\pm I`$) across the decoupled slices
+guarantees strictly positive configuration weights—including for frustrated
+hopping. Both theorems also admit a unified contraction-semigroup formulation
+in Nambu space (Theorem S1 in Sec. VI of the Supplemental Material). The
+supplied implementations treat number-conserving bosons and onsite pairing.
 
 ## Hamiltonian implemented by the solvers
 
 We use the paper's operators and signs: two boson flavors $`\hat b_i`$ and
 $`\hat c_i`$, with $`\hat n_{b,i}=\hat b_i^+\hat b_i`$ and
-$`\hat n_{c,i}=\hat c_i^+\hat c_i`$. The implemented Hamiltonian is
+$`\hat n_{c,i}=\hat c_i^+\hat c_i`$. The benchmark Hamiltonian in Eq. (6) of
+the paper is
 
 ```math
 \begin{aligned}
@@ -19,21 +28,19 @@ $`\hat n_{c,i}=\hat c_i^+\hat c_i`$. The implemented Hamiltonian is
 \hat H_t={}&t\sum_{\langle ij\rangle}
 \left(\hat b_i^+\hat b_j+\hat b_j^+\hat b_i
 +\hat c_i^+\hat c_j+\hat c_j^+\hat c_i\right),\\
-\hat H_U={}&\sum_i\left[U_1(\hat n_{b,i}-\hat n_{c,i})^2
-+U_2(\hat n_{b,i}+\hat n_{c,i})^2\right],\\
+\hat H_U={}&U\sum_i(\hat n_{b,i}-\hat n_{c,i})^2,\\
 \hat H_\Delta={}&-\sum_i\left(\Delta\,\hat b_i^+\hat c_i^+
-+\Delta^*\,\hat b_i\hat c_i\right).
++\Delta^*\,\hat b_i\hat c_i\right),
 \end{aligned}
 ```
 
-Here $`U_1\geq0`$ is the repulsive relative-density coupling and
-$`U_2\leq0`$ is the attractive total-density coupling. The ensemble is grand
-canonical, at inverse temperature $`\beta`$:
+with Hubbard interaction strength $`U\geq0`$. The ensemble is grand canonical,
+at inverse temperature $`\beta`$:
 
 ```math
 \hat N=\sum_i(\hat n_{b,i}+\hat n_{c,i}),\qquad
 \hat H_\mu=\hat H-\mu\hat N,\qquad
-Z=\mathrm{Tr}e^{-\beta\hat H_\mu}.
+Z=\mathrm{Tr}\,e^{-\beta\hat H_\mu}.
 ```
 
 The number-conserving solver uses $`\Delta=0`$. The paired solver accepts real
@@ -43,16 +50,21 @@ $`\hat c_{\mathrm{code}}=-\hat c_{\mathrm{paper}}`$, so the code's pair term
 has a plus sign at the same input $`\Delta`$. This is the same physical model.
 The implementation's Nambu order is $`(b,c,b^+,c^+)`$ in that code basis.
 
-The interaction can also be written as
+In solver input files (`paramC_sets.txt`), $`U`$ enters as `U1 = U` with
+`U2 = 0`. For backward compatibility and fixed-field testing, the executables
+retain a second input slot `U2` multiplying $`(\hat n_{b,i}+\hat n_{c,i})^2`$,
+giving the general code interaction
 
 ```math
-\hat H_U=\sum_i\left[(U_1+U_2)(\hat n_{b,i}^2+\hat n_{c,i}^2)
+\hat H_{U,\mathrm{code}}=\sum_i\left[(U_1+U_2)(\hat n_{b,i}^2+\hat n_{c,i}^2)
 +2(U_2-U_1)\hat n_{b,i}\hat n_{c,i}\right].
 ```
 
-The squared densities include their linear number terms. When translating
-from a model written with $`n(n-1)`$, carry the resulting chemical-potential
-shift into both BAFQMC and ED.
+By Theorem 1, $`U_2<0`$ has a real HS coupling whose bosonic trace diverges at
+large auxiliary fields; all current manuscript benchmarks therefore set
+$`U_2=0`$. The squared densities include their linear number terms; when
+translating from a model written with $`n(n-1)`$, carry the resulting
+chemical-potential shift into both BAFQMC and ED.
 
 ## Triangular lattice
 
@@ -115,7 +127,7 @@ Density and energy measurements remain available on other lattice sizes.
 | --- | --- |
 | Lattice dimensions $`L_x,L_y`$ | Runtime inputs `Nlx,Nly`; BAFQMC accepts different positive lattice lengths |
 | Temperature $`\beta`$ and time step $`\Delta\tau=\beta/L_\tau`$ | Runtime inputs `Beta,Ltrot` |
-| Density interactions $`U_1,U_2`$ and chemical potential $`\mu`$ | Runtime inputs `U1,U2,mu` |
+| Interaction strength $`U`$ and chemical potential $`\mu`$ | Runtime inputs `U1` (set to $`U`$), `U2` (set to `0` for convergent runs), and `mu` |
 | Real onsite pairing $`\Delta`$ | Runtime input `RDelta` in the paired solver |
 | Hopping $`t`$ | Set to `RT=1.d0` by `Params_set` in each solver's `src/calc_basic.f90`; change the implementation and rebuild to vary it |
 | Crystal geometry, bond amplitudes, extra interactions or pairing patterns | Model development; use the [extension guide](model-development.md) |
@@ -128,42 +140,48 @@ geometry includes choosing and implementing a matching reference calculation.
 
 ## From interactions to auxiliary fields
 
-Write $`n_+=n_b+n_c`$ and $`n_-=n_b-n_c`$. The local HS identities are
+For $`U\geq0`$, the local HS identity decouples $`U(\hat n_{b,i}-\hat n_{c,i})^2`$
+on each site and imaginary-time slice via a real Gaussian field $`\phi`$:
 
 ```math
-\begin{aligned}
-e^{-\Delta\tau U_1 n_-^2}
-&=\int\frac{d\phi_1}{\sqrt{2\pi}}e^{-\phi_1^2/2}
-  e^{\mathrm i\sqrt{2U_1\Delta\tau}\,\phi_1n_-},\\
-e^{-\Delta\tau U_2 n_+^2}
-&=\int\frac{d\phi_2}{\sqrt{2\pi}}e^{-\phi_2^2/2}
-  e^{\sqrt{-2U_2\Delta\tau}\,\phi_2n_+}.
-\end{aligned}
+e^{-\Delta\tau U(\hat n_{b,i}-\hat n_{c,i})^2}
+=\int\frac{d\phi}{\sqrt{2\pi}}e^{-\phi^2/2}
+  e^{\mathrm i\sqrt{2\Delta\tau U}\,\phi(\hat n_{b,i}-\hat n_{c,i})}.
 ```
 
-For number-conserving propagation the two flavors see conjugate onsite
-potentials. Consequently $`B_{c,\ell}=\overline{B_{b,\ell}}`$, and the code
-can obtain the $`c`$-sector Green function from the $`b`$ sector by conjugation.
-The paired implementation evaluates the full Nambu Gaussian trace, including
-normal-ordering scalar factors and the determinant-square-root
-weight. Local field updates, stabilized propagation, and Wick estimators
-are implemented in Fortran; Python handles ED, campaigns, and analysis.
+The purely imaginary coupling assigns opposite imaginary potentials to the two
+flavors, generating unitary auxiliary-field factors on every time slice. With
+$`\mu<-3t-|\Delta|`$, all free Bogoliubov excitation energies of $`\hat H_0-\mu\hat N`$
+are strictly positive, so **Theorem 1** guarantees a finite bosonic trace for
+every real auxiliary-field configuration. Moreover, for both $`\Delta=0`$ and
+$`\Delta\neq0`$, every slice preserves the antiunitary TRS
+$`\Theta=e^{-\mathrm i\theta}\sigma_x\mathcal{K}`$ ($`\Theta^2=+I`$, where
+$`\sigma_x`$ exchanges $`\hat b_i\leftrightarrow\hat c_i`$ and
+$`\theta=\arg\Delta`$ for $`\Delta\neq0`$, $`\theta=0`$ for $`\Delta=0`$), so
+**Theorem 2** guarantees strictly positive configuration weights.
 
-For the $`U_2=0`$ benchmark points, the sufficient condition
-$`\mu<-3t-|\Delta|`$ gives a finite trace throughout the auxiliary-field domain.
-The $`U_2<0`$ points use the finite-occupation comparison specified by their
-data records.
-For a new Hamiltonian, establish the trace domain and the appropriate HS
-symmetry together with its implementation, as explained in the
-[model-development guide](model-development.md).
+For number-conserving propagation ($`\Delta=0`$), the two flavors see conjugate
+onsite potentials; consequently $`\mathcal B_c(\phi)=\overline{\mathcal B_b(\phi)}`$,
+and the code obtains the $`c`$-sector Green function from the $`b`$ sector by
+conjugation. The paired implementation evaluates the full Nambu Gaussian trace
+with determinant square root. Local field updates, stabilized propagation, and
+Wick estimators are implemented in Fortran; Python handles ED, campaigns, and
+analysis.
+
+(The executables also retain a legacy `U2 <= 0` slot with real coupling
+$`\sqrt{-2\Delta\tau U_2}\,\phi_2(\hat n_{b,i}+\hat n_{c,i})`$ for backward
+compatibility and fixed-field testing; by Theorem 1, $`U_2<0`$ violates trace
+convergence at large auxiliary fields and is set to zero in all convergent
+simulations.) For a new Hamiltonian, establish both Theorem 1 (trace
+convergence) and Theorem 2 (TRS protection) together with its implementation,
+as explained in the [model-development guide](model-development.md).
 
 ## Benchmark models and observables
 
 | Scan | Hamiltonian parameters | Geometry and ensemble |
 | --- | --- | --- |
-| Relative-density scan | $`U_1=U`$, $`U_2=0`$, $`\Delta=0`$ | $`3\times3`$, $`t=1`$, $`\beta=4`$, $`\mu=-3.5`$ |
-| Pairing scan | $`U_1=1`$, $`U_2=0`$, variable $`\Delta`$ | $`3\times3`$, $`t=1`$, $`\beta=4`$, $`\mu=-5`$ |
-| Total-density scan | $`U_1=1`$, variable $`U_2\leq0`$, $`\Delta=0`$ | $`3\times3`$, $`t=1`$, $`\beta=1`$, $`\mu=-7`$ |
+| Interaction scan (Fig. 2a–d) | $`U=0,\dots,2`$ (`U1=U, U2=0`), $`\Delta=0`$ | $`3\times3`$, $`t=1`$, $`\beta=4`$, $`\mu=-3.5`$ |
+| Pairing scan (Fig. 2e–h) | $`U=1`$ (`U1=1, U2=0`), $`\Delta=0,\dots,0.3`$ | $`3\times3`$, $`t=1`$, $`\beta=4`$, $`\mu=-5`$ |
 
 The paper writes the pair term with a minus sign. Its operators and the
 implementation's operators are related by

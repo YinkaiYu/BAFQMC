@@ -28,15 +28,15 @@ python3 reproduce.py --mode smoke --python-ed /path/to/quspin/python
 
 ```text
 阅读 AGENTS.md 并使用 bafqmc-new-model。实现具有独立实数跃迁振幅 t1、t2、t3
-及现有两个在位相互作用通道的各向异性三角晶格模型，保留各向同性模型作为示例。
-推导对称性与迹收敛条件，更新求解器输入、ED 和能量估计量；用独立自由能谱、
-固定场矩阵乘积和小规模相互作用计算验证，提供运行命令和实测资源消耗。
+及在位相互作用 U(n_b - n_c)^2 的各向异性三角晶格模型，保留各向同性模型作为示例。
+验证求迹收敛条件（定理 1）与 TRS 保护（定理 2），更新求解器输入、ED 和能量估计量；
+用独立自由能谱、固定场矩阵乘积和小规模相互作用计算验证，提供运行命令和实测资源消耗。
 ```
 
 ```text
-使用 bafqmc-new-model 在 kagome 晶格上实现双组分相对密度相互作用
-U (n_b - n_c)^2。两个组分采用相同的正实数最近邻跃迁，不含配对项。
-明确定义三个子晶格和物理格点数，建立 HS 解耦后的权重非负条件，
+使用 bafqmc-new-model 在 kagome 晶格上实现双组分相互作用
+U (n_b - n_c)^2（U >= 0）。两个组分采用相同的正实数最近邻跃迁，不含配对项。
+明确定义三个子晶格和物理格点数，验证求迹收敛条件（定理 1）与 TRS 保护（定理 2），
 实现配套的 BAFQMC 与有限 Fock 空间 ED，交付经过验证的小型示例，
 并写清观测量定义和计算资源需求。
 ```
@@ -53,13 +53,13 @@ U (n_b - n_c)^2。两个组分采用相同的正实数最近邻跃迁，不含�
 python3 reproduce.py --output benchmarks/paper/output/paper-run
 ```
 
-默认包含全部 22 个生产参数点、新生成的参考值、统计处理和图形。保留原始采样和 ED 设置。若执行中断，可用以下命令继续：
+默认（`--scope main`）包含当前论文图 2 的全部 15 个生产参数点、新生成的参考值、统计处理和 `benchmark_combined.pdf`。保留原始采样和 ED 设置。若执行中断，可用以下命令继续：
 
 ```bash
 python3 reproduce.py --output benchmarks/paper/output/paper-run --resume
 ```
 
-使用相同的范围、模型选择、解释器和数值库线程设置。已完成的阶段在重用前会经过验证；部分完成的阶段从初始输入重新启动。在报告完成前，请检查 `progress.json`、`observables.csv` 和两个生成的图形。
+使用相同的范围、模型选择、解释器和数值库线程设置。已完成的阶段在重用前会经过验证；部分完成的阶段从初始输入重新启动。在报告完成前，请检查 `progress.json`、`observables.csv` 和 `figures/benchmark_combined.pdf`。
 
 ## 准备一个粒子数守恒研究计算点
 
@@ -116,7 +116,7 @@ mkdir -p runs/custom-pairing
 cp src/pairing/benchmarks/campaigns/triangle_pairing_pipeline_smoke.json runs/custom-pairing/manifest.json
 ```
 
-编辑 `parameters` 中的 `Lx`、`Ly`、`U1`、`U2`、`mu` 和 `beta`；编辑 `deltas` 进行扫描。当前跃迁参数保持 `t=1`。`dqmc_defaults` 包含 `dtau`、测量块数、预热步数、提议宽度和分块方式；`ed_defaults` 包含 `nmax` 和 `ncut`。根据所需分析一致性设置 `analysis_defaults.block_size`。复制的示例从八个测量 bin和较小的 ED 基开始。已发表的[配对 manifest](https://github.com/YinkaiYu/BAFQMC/blob/main/benchmarks/paper/data/pairing/manifest.json) 提供完整采样设置作为参考。
+编辑 `parameters` 中的 `Lx`、`Ly`、`U1`（设为 $`U\ge0`$）、`U2`（收敛 BAFQMC 保持为 `0`）、`mu` 和 `beta`；编辑 `deltas` 进行扫描。当前跃迁参数保持 `t=1`。`dqmc_defaults` 包含 `dtau`、测量块数、预热步数、提议宽度和分块方式；`ed_defaults` 包含 `nmax` 和 `ncut`。根据所需分析一致性设置 `analysis_defaults.block_size`。复制的示例从八个测量 bin和较小的 ED 基开始。已发表的[配对 manifest](https://github.com/YinkaiYu/BAFQMC/blob/main/benchmarks/paper/data/pairing/manifest.json) 提供完整采样设置作为参考。
 
 ```bash
 python3 src/pairing/run_paper.py --manifest runs/custom-pairing/manifest.json --output runs/custom-pairing/results --mode init --seed 24681357 --dry-run

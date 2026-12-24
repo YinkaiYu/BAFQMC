@@ -37,9 +37,10 @@ calculations described in [the development guide](development.md). Keep
 published benchmark inputs and processed data intact unless making an explicit,
 documented update to the model, input settings, or reference calculation.
 
-The default `python3 reproduce.py` command computes all 22 production points.
-Its budget is approximately **12–24 hours, 16 GiB RAM, and 8 GiB free disk**
-on the reference desktop; see [the measured resource guide](../benchmarks/paper/RESOURCES.md).
+The default `python3 reproduce.py` command computes the 15 current manuscript
+Fig. 2 production points (`--scope main`). Its budget is approximately
+**11–20 hours, 16 GiB RAM, and 8 GiB free disk** on the reference desktop;
+see [the measured resource guide](../benchmarks/paper/RESOURCES.md).
 When a release changes production physics or benchmark inputs, rerun the
 affected production scans and record their parameters and results. Distinguish
 the completed checks from the full calculations in the release notes.
