@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the relative-density, pairing, and total-density benchmarks."""
+"""Reproduce the paper's U and Delta benchmarks (and optional historical provenance)."""
 from __future__ import annotations
 import argparse
 import json
@@ -19,7 +19,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("archived", "plot", "check", "raw", "full", "dqmc", "ed", "analyze", "smoke"), default="full", help="full (default): rerun BAFQMC and ED; plot: draw the stored processed data; smoke: small installation check")
     parser.add_argument("--model", choices=("both", *MODELS), default="both")
-    parser.add_argument("--scope", choices=("all", "combined", "total_density"), default="all", help="all (default): relative-density, pairing, and total-density scans; intersects --model")
+    parser.add_argument("--scope", choices=("main", "historical", "all"), default="main", help="main (default): 15 current manuscript Fig. 2 points (U and Delta scans); historical: 7 archived arXiv v1 U2<0 points (excluded from current manuscript); all: both sets; intersects --model")
     parser.add_argument("--output", type=Path, help="results directory; default: benchmarks/paper/output/full-TIMESTAMP for production")
     parser.add_argument("--python-ed", default=sys.executable, help="Python interpreter containing QuSpin for fresh ED")
     parser.add_argument("--threads", type=int, default=1, help="threads per numerical-library process (default 1); cases run sequentially, one MPI rank")
@@ -31,7 +31,7 @@ def main():
         parser.error("--threads must be positive")
     if args.resume and args.output is None:
         parser.error("--resume requires --output pointing to the existing run")
-    if args.mode == "smoke" and args.scope != "all":
+    if args.mode == "smoke" and args.scope != "main":
         parser.error("--scope selects paper benchmarks; use --model to select a smoke pipeline")
     default = ROOT / "benchmarks/paper/output"
     if args.mode == "full":

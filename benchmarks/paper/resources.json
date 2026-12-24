@@ -1,5 +1,5 @@
 {
-  "planning_summary": "Full 22-point production: budget 12-24 hours on a modern desktop, 16 GiB RAM (at least 8 GiB available), and 8 GiB free disk across scratch and results. The seven paired Monte Carlo chains dominate: about 9-13 hours. This is an estimate for one MPI rank and one numerical-library thread, not a measurement of the complete integrated campaign.",
+  "planning_summary": "Main 15-point paper production (Fig. 2: 8 U-scan + 7 Delta-scan points): budget 11-20 hours on a modern desktop, 16 GiB RAM (at least 8 GiB available), and 8 GiB free disk across scratch and results. The seven paired Monte Carlo chains dominate: about 9-13 hours. Adding the 7 optional historical arXiv-v1 U2<0 points (--scope all) increases the range to about 12-24 hours. This is an estimate for one MPI rank and one numerical-library thread, not a measurement of the complete integrated campaign.",
   "reference_cpu": "AMD Ryzen 5 9600X",
   "reference_platform": "Linux/WSL2, Intel Fortran/MKL, Linux filesystem",
   "mpi_ranks": 1,
@@ -7,8 +7,8 @@
   "recommended_ram_gib": 16,
   "recommended_free_disk_gib": 8,
   "full_estimate_hours": [
-    12,
-    24
+    11,
+    20
   ],
   "pairing_dqmc_calibration": {
     "bins": 1000,

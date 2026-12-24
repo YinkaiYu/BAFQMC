@@ -25,7 +25,7 @@ MODELS = ("number_conserving", "pairing")
 
 
 def prepare_smoke_data(data):
-    """Keep all smoke inputs independent of the 22-point paper campaign."""
+    """Keep all smoke inputs independent of the paper benchmark campaign."""
     nc_source = ROOT / "src/number_conserving/benchmarks/campaigns/pipeline_smoke.json"
     nc = json.loads(nc_source.read_text())
     for case in nc["cases"]:

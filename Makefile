@@ -1,13 +1,13 @@
 PYTHON ?= python3
 PYTHON_ED ?= $(PYTHON)
-SCOPE ?= all
+SCOPE ?= main
 MODEL ?= both
 .DEFAULT_GOAL := help
 .PHONY: help doctor plan reproduce build check physics numerics smoke docs
 
 help:
 	@echo 'Targets: doctor plan reproduce build check physics numerics smoke docs'
-	@echo 'reproduce runs all 22 benchmark points (12-24 hours); SCOPE=combined or total_density selects a group.'
+	@echo 'reproduce runs the 15 current manuscript benchmark points (11-20 hours); SCOPE=main, historical, or all selects a group.'
 	@echo 'Set PYTHON and PYTHON_ED for separate analysis and QuSpin environments.'
 
 doctor:

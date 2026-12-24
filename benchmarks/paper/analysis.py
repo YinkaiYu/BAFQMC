@@ -21,8 +21,8 @@ def load_index(data_dir):
     from .manuscript import select_index
     index = json.loads((data_dir / "index.json").read_text())
     if index["schema_version"] != 1 or len(index["cases"]) != 22:
-        raise ValueError("expected the version-1, 22-point paper data package")
-    return select_index(index)
+        raise ValueError("expected the version-1 paper data package")
+    return select_index(index, scope="all")
 
 
 def processed_cases(index, data_dir, *, models=("number_conserving", "pairing")):
